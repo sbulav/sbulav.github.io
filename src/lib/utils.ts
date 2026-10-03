@@ -1,3 +1,5 @@
+export const POSTS_PER_PAGE = 5;
+
 /**
  * Generate the Jekyll-compatible slug for a blog post.
  * Jekyll pattern: /:categories/:title/
@@ -8,6 +10,13 @@ export function getPostSlug(postId: string, categories: string[]): string {
   const titleSlug = postId.replace(/^\d{4}-\d{2}-\d{2}-/, "");
   const catPath = categories.map((c) => c.toLowerCase()).join("/");
   return catPath ? `${catPath}/${titleSlug}` : titleSlug;
+}
+
+/**
+ * Turn a tag or category name into a URL segment ("github actions" -> "github-actions")
+ */
+export function slugify(value: string): string {
+  return value.trim().toLowerCase().replace(/\s+/g, "-");
 }
 
 /**
@@ -25,6 +34,7 @@ export function formatDateLong(date: Date): string {
     year: "numeric",
     month: "long",
     day: "numeric",
+    timeZone: "UTC",
   });
 }
 
@@ -39,7 +49,8 @@ export function excerpt(markdown: string, maxLength = 160): string {
     .replace(/<[^>]+>/g, " ") // HTML tags
     .replace(/!\[[^\]]*\]\([^)]*\)/g, " ") // images
     .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1") // links -> text
-    .replace(/[#>*_`~|-]+/g, " ") // markdown punctuation
+    .replace(/[#>*_`~|]+/g, " ") // markdown punctuation
+    .replace(/(^|\s)-+(?=\s|$)/g, " ") // list bullets and rules, not hyphenated words
     .replace(/\s+/g, " ")
     .trim();
 
@@ -108,7 +119,7 @@ export function groupPostsByYear<T extends { data: { date: Date } }>(
 ): Map<number, T[]> {
   const groups = new Map<number, T[]>();
   for (const post of posts) {
-    const year = post.data.date.getFullYear();
+    const year = post.data.date.getUTCFullYear();
     if (!groups.has(year)) groups.set(year, []);
     groups.get(year)!.push(post);
   }

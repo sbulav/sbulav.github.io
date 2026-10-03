@@ -1,0 +1,20 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Sidebar from '../components/Sidebar.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+<BaseLayout title={title} description={description}>
+  <div class="relative">
+    <Sidebar />
+    <div>
+      <slot />
+    </div>
+  </div>
+</BaseLayout>

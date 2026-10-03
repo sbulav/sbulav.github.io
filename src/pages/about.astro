@@ -1,6 +1,5 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import GitHubStatsProvider from '../components/GitHubStatsProvider.astro';
 import GitHubProfileCard from '../components/GitHubProfileCard.astro';
 import GitHubTopRepos from '../components/GitHubTopRepos.astro';
 import Gallery from '../components/Gallery.astro';
@@ -39,61 +38,59 @@ const code = [
 
 ---
 
-<GitHubStatsProvider>
-  <BaseLayout title="About">
-    <div class="mb-6">
-      <div class="font-mono text-xs text-fg-dim">
-        <span class="text-accent">~/blog</span>
-        <span> $ </span>
-        <span class="text-fg">cat about.md</span>
-      </div>
+<BaseLayout title="About">
+  <div class="mb-6">
+    <div class="font-mono text-xs text-fg-dim">
+      <span class="text-accent">~/blog</span>
+      <span> $ </span>
+      <span class="text-fg">cat about.md</span>
     </div>
+  </div>
 
-    <GitHubProfileCard />
+  <GitHubProfileCard />
 
-    <div class="prose mb-8">
-      <p>
-        I'm a Senior DevOps Engineer with extensive experience in AWS, Kubernetes,
-        Infrastructure as Code, and cloud-native technologies. I focus on migrating complex
-        applications to Kubernetes, automating infrastructure, and improving developer experience.
-      </p>
+  <div class="prose mb-8">
+    <p>
+      I'm a Senior DevOps Engineer with extensive experience in AWS, Kubernetes,
+      Infrastructure as Code, and cloud-native technologies. I focus on migrating complex
+      applications to Kubernetes, automating infrastructure, and improving developer experience.
+    </p>
 
-      <h2>Certifications</h2>
-      <p>
-        <a href="https://www.credly.com/users/sergei-bulavintsev" target="_blank" rel="noopener noreferrer">View on Credly</a>
-      </p>
-      <ul>
-        <li>Certified Calico Operator - AWS Expert (Tigera)</li>
-        <li>Codefresh GitOps: GitOps Fundamentals, GitOps at Scale, GitOps Enterprise</li>
-        <li>Cilium: Getting Started, Ingress Controller, Gateway API, LoadBalancer IPAM and BGP, Cluster Mesh (Isovalent)</li>
-        <li>Fundamentals for Kyverno (Nirmata)</li>
-        <li>CKA, CKAD, CKS (expired)</li>
-        <li>
-          <a href="https://www.redhat.com/rhtapps/services/verify?certId=160-186-458" target="_blank" rel="noopener noreferrer">
-            Red Hat Certified Architect in Infrastructure Level II
-          </a> (expired)
-        </li>
-      </ul>
+    <h2>Certifications</h2>
+    <p>
+      <a href="https://www.credly.com/users/sergei-bulavintsev" target="_blank" rel="noopener noreferrer">View on Credly</a>
+    </p>
+    <ul>
+      <li>Certified Calico Operator - AWS Expert (Tigera)</li>
+      <li>Codefresh GitOps: GitOps Fundamentals, GitOps at Scale, GitOps Enterprise</li>
+      <li>Cilium: Getting Started, Ingress Controller, Gateway API, LoadBalancer IPAM and BGP, Cluster Mesh (Isovalent)</li>
+      <li>Fundamentals for Kyverno (Nirmata)</li>
+      <li>CKA, CKAD, CKS (expired)</li>
+      <li>
+        <a href="https://www.redhat.com/rhtapps/services/verify?certId=160-186-458" target="_blank" rel="noopener noreferrer">
+          Red Hat Certified Architect in Infrastructure Level II
+        </a> (expired)
+      </li>
+    </ul>
 
-      <h2>Technical Reviewer</h2>
-      <ul>
-        <li>
-          <a href="https://www.packtpub.com/product/kubernetes-an-enterprise-guide-second-edition/9781803230030" target="_blank" rel="noopener noreferrer">
-            Kubernetes -- An Enterprise Guide, Second Edition
-          </a> (Packt, 2022)
-        </li>
-        <li>
-          <a href="https://www.amazon.com/Kubernetes-operate-world-class-container-native-systems-ebook/dp/B0B39D5QTC" target="_blank" rel="noopener noreferrer">
-            Mastering Kubernetes: Level up your container orchestration skills with Kubernetes to build, run, secure, and observe large-scale distributed apps, 4th Edition
-          </a> (Packt, 2022)
-        </li>
-      </ul>
-    </div>
+    <h2>Technical Reviewer</h2>
+    <ul>
+      <li>
+        <a href="https://www.packtpub.com/product/kubernetes-an-enterprise-guide-second-edition/9781803230030" target="_blank" rel="noopener noreferrer">
+          Kubernetes -- An Enterprise Guide, Second Edition
+        </a> (Packt, 2022)
+      </li>
+      <li>
+        <a href="https://www.amazon.com/Kubernetes-operate-world-class-container-native-systems-ebook/dp/B0B39D5QTC" target="_blank" rel="noopener noreferrer">
+          Mastering Kubernetes: Level up your container orchestration skills with Kubernetes to build, run, secure, and observe large-scale distributed apps, 4th Edition
+        </a> (Packt, 2022)
+      </li>
+    </ul>
+  </div>
 
-    <Gallery title="Platforms" items={platforms} />
-    <Gallery title="Tools" items={tools} />
-    <Gallery title="Code" items={code} />
+  <Gallery title="Platforms" items={platforms} />
+  <Gallery title="Tools" items={tools} />
+  <Gallery title="Code" items={code} />
 
-    <GitHubTopRepos />
-  </BaseLayout>
-</GitHubStatsProvider>
+  <GitHubTopRepos />
+</BaseLayout>
