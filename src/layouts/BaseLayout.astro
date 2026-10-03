@@ -85,7 +85,9 @@ const resolvedTwitterCard = twitterCard || (ogImage ? 'summary_large_image' : 's
           document.dispatchEvent(new CustomEvent('themechange', { detail: { theme } }));
         };
 
-        const getPreferredTheme = () => readStoredTheme() || 'dark';
+        const getPreferredTheme = () =>
+          readStoredTheme() ||
+          (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
         const setTheme = (theme) => applyTheme(theme, true);
         const getTheme = () => root.classList.contains('dark') ? 'dark' : 'light';
 
@@ -116,7 +118,7 @@ const resolvedTwitterCard = twitterCard || (ogImage ? 'summary_large_image' : 's
     <!-- Security -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://giscus.app; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https:; media-src 'self' https://user-images.githubusercontent.com https://github.com; frame-src https://giscus.app; connect-src 'self' https://www.google-analytics.com https://www.googletagmanager.com https://api.github.com;"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline' https://*.googletagmanager.com https://giscus.app; style-src 'self' 'unsafe-inline' https://giscus.app; font-src 'self' data:; img-src 'self' data: https:; media-src 'self'; frame-src https://giscus.app; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://www.google.com https://api.github.com;"
     />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta
