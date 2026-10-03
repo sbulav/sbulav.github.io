@@ -47,5 +47,5 @@ And you want to turn it into a numbered list. You can do by:
 5. Automatically increment the numbers by typing `g` followed by `CTRL-A`.
 
 
-<video src="https://user-images.githubusercontent.com/28604639/217174881-83cbf357-6fca-431e-89de-c009e22c7465.mov" controls="controls" style="max-width: 730px;">
+<video src="/assets/images/neovim-numbered-lists.mp4" controls="controls" style="max-width: 730px;">
 </video>

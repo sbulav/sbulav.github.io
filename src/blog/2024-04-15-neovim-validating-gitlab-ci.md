@@ -22,7 +22,7 @@ However, for me this was unconvenient.
 So I've created a small Neovim plugin to validate Gitlab CI:
 [validate-gitlab-ci](https://github.com/sbulav/validate-gitlab-ci.nvim)
 
-<video src="https://github.com/sbulav/validate-gitlab-ci.nvim/assets/28604639/043a421f-3b84-49ec-9588-f6f0ce4d2cb3" controls="controls" style="max-width: 730px;">
+<video src="/assets/images/neovim-validate-gitlab-ci.mp4" controls="controls" style="max-width: 730px;">
 </video>
 
 

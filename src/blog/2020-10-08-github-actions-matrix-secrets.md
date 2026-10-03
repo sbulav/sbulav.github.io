@@ -36,7 +36,6 @@ Tricky part is to define environment variables for each environment. Simplest wa
 to do this in GitHub Actions is to check matrix variable and define specific
 stages for tst, acc, prd...
 
-{% raw %}
 ```
 - name: Terraform init
   env:
@@ -90,4 +89,3 @@ jobs. Later in global environments I reference secret name via matrix variable,
 for example: `${{ secrets[matrix.client_id] }}`
 
 Using this approach I define environments only once and keep my code clean.
-{% endraw %}

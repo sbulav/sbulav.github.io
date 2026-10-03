@@ -24,7 +24,7 @@ Here's a POC Video showing that I can add videos to any markdown file, even to
 the blog posts:
 
 
-<video src="https://user-images.githubusercontent.com/28604639/146938627-beb71c68-b6d6-4d9f-a7eb-2d23c5b95e14.mov" controls="controls" style="max-width: 730px;">
+<video src="/assets/images/github-markdown-video-demo.mp4" controls="controls" style="max-width: 730px;">
 </video>
 
 
