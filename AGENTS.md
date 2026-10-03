@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-Personal blog built with Astro 5, TypeScript, and TailwindCSS. Static site deployed to GitHub Pages with a dark terminal-inspired theme.
+Personal blog built with Astro 6, TypeScript, and TailwindCSS v4. Static site deployed to GitHub Pages with a terminal-inspired theme (dark/light toggle, defaults to the OS preference).
 
 ## Build Commands
 
@@ -31,9 +31,11 @@ make clean           # Clean build artifacts (dist/, .astro/)
 ## Nix Development
 
 ```bash
-nix develop          # Enter dev shell with Node.js 22
+nix develop          # Enter dev shell with Node.js 22, pnpm, stylelint, prettier
 nix run .#dev        # Auto-install deps and start dev server
 ```
+
+CI pins the same pnpm version as the dev shell (`.github/workflows/`); bump both together.
 
 ## Project Structure
 
@@ -41,12 +43,12 @@ nix run .#dev        # Auto-install deps and start dev server
 src/
   blog/              # Markdown blog posts (YYYY-MM-DD-slug.md)
   components/        # Astro components (PascalCase.astro)
-  layouts/           # Layout components (BaseLayout, PostLayout)
+  layouts/           # Layout components (BaseLayout, ListingLayout, PostLayout)
   lib/               # Utility functions (camelCase.ts)
   pages/             # Route definitions ([...slug].astro, index.astro)
   styles/            # Global CSS (Tailwind + custom)
+  content.config.ts  # Content collections schema
 public/              # Static assets
-content.config.ts    # Content collections schema
 astro.config.mjs     # Astro configuration
 ```
 
@@ -106,8 +108,8 @@ class="flex items-center gap-3 border border-border bg-bg-secondary p-5 rounded-
 ### Key Principles
 
 - Always use `font-mono` for text
-- Dark theme only (`class="dark"` on html element)
-- Use custom color tokens, avoid Tailwind defaults
+- Dark and light themes via CSS variables in `global.css` (`html.dark` / `html.light`); never hardcode Tailwind palette colors
+- Use custom color tokens (including `error`), avoid Tailwind defaults
 - Prose classes for markdown content styling
 
 ## Content Schema
@@ -125,6 +127,13 @@ toc: false          # default: false
 share: true         # default: true
 ---
 ```
+
+## Shared Helpers
+
+- Listing pages (index, pagination, tags, categories, posts) wrap content in `ListingLayout`, which adds the sidebar
+- Build tag/category URLs with `slugify()` from `src/lib/utils.ts`, both in `getStaticPaths` and in links
+- Page size lives in `POSTS_PER_PAGE` (`src/lib/utils.ts`)
+- Post titles are the page's only `<h1>`; `rehypeDemoteHeadings` shifts body headings down when a post uses `#`
 
 ## Import Patterns
 
