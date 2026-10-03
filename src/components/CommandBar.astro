@@ -81,7 +81,16 @@ const searchIndex = allPosts.map((post) => ({
 />
 
 <script>
+  import { navigate as routerNavigate } from 'astro:transitions/client';
   import Fuse from 'fuse.js';
+
+  function escapeHtml(value: string): string {
+    return value
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
 
   // Track abort controller for cleanup on view transitions
   let commandBarAbortController: AbortController | null = null;
@@ -217,9 +226,9 @@ const searchIndex = allPosts.map((post) => ({
         <a href="/${item.slug}/"
           class="flex items-center gap-3 px-2 py-1.5 text-xs hover:bg-bg-tertiary rounded transition-colors ${i === 0 ? 'bg-bg-tertiary' : ''}"
           data-result-index="${i}">
-          <span class="text-date shrink-0">${item.date}</span>
-          <span class="text-fg truncate flex-1">${item.title}</span>
-          <span class="text-fg-dim shrink-0">${item.categories.join('/')}</span>
+          <span class="text-date shrink-0">${escapeHtml(item.date)}</span>
+          <span class="text-fg truncate flex-1">${escapeHtml(item.title)}</span>
+          <span class="text-fg-dim shrink-0">${escapeHtml(item.categories.join('/'))}</span>
         </a>`
         )
         .join('');
@@ -255,12 +264,16 @@ const searchIndex = allPosts.map((post) => ({
       input.value = '';
       hideResults();
       hideHelp();
-      // Use view transitions navigation
-      if ((window as any).navigation && typeof (window as any).navigation.navigate === 'function') {
-        (window as any).navigation.navigate(url);
-      } else {
-        window.location.href = url;
-      }
+      // Astro's router keeps view transitions; it falls back to a full load for non-Astro pages
+      routerNavigate(url);
+    }
+
+    function openBar(prefix: '/' | ':') {
+      showBar();
+      input.focus();
+      input.value = prefix;
+      promptElement.textContent = prefix;
+      input.dispatchEvent(new Event('input'));
     }
 
     function executeCommand(command: string): boolean {
@@ -361,12 +374,14 @@ const searchIndex = allPosts.map((post) => ({
           return;
         }
 
-        const firstResult = resultsEl.querySelector('[data-result-index="0"]') as HTMLElement | null;
-        if (firstResult) {
-          if (firstResult instanceof HTMLAnchorElement) {
-            navigate(firstResult.getAttribute('href') || '/');
-          } else if (firstResult.dataset.command) {
-            executeCommand(firstResult.dataset.command);
+        // Prefer the item highlighted with the arrow keys, then the first result
+        const selectedResult = (resultsEl.querySelector('[data-result-index].bg-bg-tertiary') ||
+          resultsEl.querySelector('[data-result-index="0"]')) as HTMLElement | null;
+        if (selectedResult) {
+          if (selectedResult instanceof HTMLAnchorElement) {
+            navigate(selectedResult.getAttribute('href') || '/');
+          } else if (selectedResult.dataset.command) {
+            executeCommand(selectedResult.dataset.command);
           }
           return;
         }
@@ -449,17 +464,16 @@ const searchIndex = allPosts.map((post) => ({
 
       if (e.key === '/' || e.key === ':') {
         e.preventDefault();
-        showBar();
-        input.focus();
-        input.value = e.key === '/' ? '/' : ':';
-        promptElement.textContent = e.key === '/' ? '/' : ':';
-        input.dispatchEvent(new Event('input'));
+        openBar(e.key);
       }
 
       if (e.key === 'Escape' && isVisible) {
         hideBar();
       }
     }, { signal });
+
+    // Opened from the header search button (the only entry point on touch devices)
+    document.addEventListener('commandbar:open', () => openBar('/'), { signal });
   }
 
   // Initialize on load and after view transitions

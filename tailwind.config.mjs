@@ -39,6 +39,7 @@ export default {
           DEFAULT: 'rgb(var(--color-date) / <alpha-value>)',
           dim: 'rgb(var(--color-date-dim) / <alpha-value>)',
         },
+        error: 'rgb(var(--color-error) / <alpha-value>)',
         border: {
           DEFAULT: 'rgb(var(--color-border) / <alpha-value>)',
           hover: 'rgb(var(--color-border-hover) / <alpha-value>)',
@@ -46,7 +47,6 @@ export default {
         },
       },
       maxWidth: {
-        'content': '900px',
         'wide': '1100px',
       },
     },

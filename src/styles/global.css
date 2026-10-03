@@ -10,7 +10,7 @@
     --color-bg-tertiary: 26 26 26;
     --color-fg: 232 232 232;
     --color-fg-muted: 154 154 154;
-    --color-fg-dim: 107 107 107;
+    --color-fg-dim: 133 133 133;
     --color-accent: 0 208 132;
     --color-accent-hover: 0 230 145;
     --color-accent-dim: 0 168 104;
@@ -25,6 +25,7 @@
     --color-border: 45 45 45;
     --color-border-hover: 61 61 61;
     --color-border-subtle: 26 26 26;
+    --color-error: 248 81 73;
   }
 
   html.light {
@@ -33,8 +34,8 @@
     --color-bg-secondary: 246 248 250;
     --color-bg-tertiary: 234 238 242;
     --color-fg: 31 35 40;
-    --color-fg-muted: 101 109 118;
-    --color-fg-dim: 140 149 159;
+    --color-fg-muted: 87 96 106;
+    --color-fg-dim: 101 109 118;
     --color-accent: 26 127 55;
     --color-accent-hover: 17 88 34;
     --color-accent-dim: 31 161 70;
@@ -49,15 +50,29 @@
     --color-border: 208 215 222;
     --color-border-hover: 140 149 159;
     --color-border-subtle: 234 238 242;
+    --color-error: 207 34 46;
   }
 
   html {
-    scroll-behavior: smooth;
+    /* Keep anchor targets clear of the sticky header */
+    scroll-padding-top: 8rem;
     background-color: rgb(var(--color-bg));
     color: rgb(var(--color-fg));
     font-family:
       "JetBrains Mono", "Fira Code", "SF Mono", "Cascadia Code", ui-monospace,
       monospace;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    html {
+      scroll-padding-top: 5rem;
+    }
   }
 
   body {
@@ -108,11 +123,6 @@
 
   .post-card:hover {
     @apply border-border-hover bg-bg-secondary;
-  }
-
-  /* Navigation shortcut styling */
-  .nav-shortcut {
-    @apply text-accent/70 hover:text-accent transition-colors;
   }
 
   /* Prose styling for markdown content */
@@ -241,10 +251,6 @@
 }
 
 @layer utilities {
-  .cursor-blink {
-    animation: blink 1s step-end infinite;
-  }
-
   @media (prefers-reduced-motion: no-preference) {
     .theme-transition,
     .theme-transition *,
@@ -254,46 +260,5 @@
       transition-duration: 160ms;
       transition-timing-function: ease;
     }
-  }
-
-  @keyframes blink {
-    0%,
-    100% {
-      opacity: 1;
-    }
-    50% {
-      opacity: 0;
-    }
-  }
-
-  /* Command bar animations */
-  @keyframes slideUp {
-    from {
-      transform: translateY(100%);
-      opacity: 0;
-    }
-    to {
-      transform: translateY(0);
-      opacity: 1;
-    }
-  }
-
-  @keyframes slideDown {
-    from {
-      transform: translateY(0);
-      opacity: 1;
-    }
-    to {
-      transform: translateY(100%);
-      opacity: 0;
-    }
-  }
-
-  .command-bar-enter {
-    animation: slideUp 0.2s ease-out;
-  }
-
-  .command-bar-exit {
-    animation: slideDown 0.15s ease-in forwards;
   }
 }

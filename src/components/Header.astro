@@ -8,6 +8,10 @@ const navItems = [
   { label: 'About', key: 'A', href: '/about/' },
   { label: 'RSS', key: 'R', href: '/feed.xml' },
 ];
+
+const currentPath = Astro.url.pathname;
+const isCurrent = (href: string): boolean =>
+  href === '/' ? currentPath === '/' : currentPath.startsWith(href);
 ---
 
 <header
@@ -26,28 +30,41 @@ const navItems = [
       </div>
 
       <!-- Right: Navigation + Theme Toggle -->
-      <nav class="flex min-w-0 items-center gap-1 overflow-x-auto no-scrollbar -mx-1 px-1">
+      <nav class="flex min-w-0 flex-wrap items-center gap-1 -mx-1 px-1 sm:flex-nowrap sm:overflow-x-auto no-scrollbar">
         {
           navItems.map((item) => (
             <a
               href={item.href}
-              class="flex items-center gap-1 rounded px-2 py-1.5 font-mono text-xs whitespace-nowrap text-fg-muted transition-colors hover:bg-bg-secondary hover:text-fg"
+              class:list={[
+                'flex items-center gap-1 rounded px-2 py-1.5 font-mono text-xs whitespace-nowrap transition-colors hover:bg-bg-secondary hover:text-fg',
+                isCurrent(item.href) ? 'text-fg' : 'text-fg-muted',
+              ]}
               data-nav-key={item.key}
               title={`[${item.key}] ${item.label}`}
+              aria-current={isCurrent(item.href) ? 'page' : undefined}
             >
-              <span class="font-semibold text-accent">[{item.key}]</span>
-              <span class="hidden sm:inline">{item.label}</span>
+              <span class="hidden font-semibold text-accent sm:inline" aria-hidden="true">[{item.key}]</span>
+              <span>{item.label}</span>
             </a>
           ))
         }
+        <button
+          type="button"
+          data-search-open
+          class="flex items-center gap-1 rounded px-2 py-1.5 font-mono text-xs whitespace-nowrap text-fg-muted transition-colors hover:bg-bg-secondary hover:text-fg"
+          title="[/] Search posts"
+        >
+          <span class="hidden font-semibold text-accent sm:inline" aria-hidden="true">[/]</span>
+          <span>Search</span>
+        </button>
         <button
           type="button"
           data-theme-toggle
           class="flex items-center gap-1 rounded px-2 py-1.5 font-mono text-xs whitespace-nowrap text-fg-muted transition-colors hover:bg-accent/20 hover:text-accent"
           title="[D] Toggle theme"
         >
-          <span class="rounded bg-accent/10 px-1 font-semibold text-accent">[D]</span>
-          <span class="hidden sm:inline" data-theme-label>Light theme</span>
+          <span class="hidden rounded bg-accent/10 px-1 font-semibold text-accent sm:inline" aria-hidden="true">[D]</span>
+          <span data-theme-label>Light theme</span>
         </button>
       </nav>
     </div>
@@ -129,6 +146,9 @@ const navItems = [
     updateThemeToggle(themeToggle);
 
     themeToggle?.addEventListener('click', () => toggleTheme(themeToggle), { signal });
+    document.querySelector('[data-search-open]')?.addEventListener('click', () => {
+      document.dispatchEvent(new CustomEvent('commandbar:open'));
+    }, { signal });
     document.addEventListener('themechange', () => updateThemeToggle(themeToggle), { signal });
 
     document.addEventListener('keydown', (e) => {
