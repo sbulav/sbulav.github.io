@@ -120,10 +120,13 @@ May 2026. Calico 3.33 is out, and there is no matching VPP release at the time
 of writing. Being pinned to N-1 on the CNI is not a blocker, but it is one more
 thing to track.
 
-To be clear, the performance gain is real. In our own tests VPP gave us
-around XX% more throughput on the same hardware, and that is not something I
-can wave away. That is why we keep coming back to it, and we will evaluate it
-again. For now, though, the balance is against it: it is not stable enough for
+To be clear, the performance gain is real. In our own iperf3 tests between
+pods on VM nodes, plain Calico averaged 6.04 Gbits/sec and Calico VPP 8.48
+Gbits/sec, roughly 40% more throughput on the same hardware. Keep in mind this
+was on VMs, where the hypervisor already spends CPU on networking before VPP
+gets the packet, so bare-metal numbers could look different. Still, 40% is not
+something I can wave away. That is why we keep coming back to it, and we will
+evaluate it again. For now, though, the balance is against it: it is not stable enough for
 us, it has no BFD, and the community around it is tiny compared to plain
 Calico or Cilium, which matters when you hit a bug at 3 a.m. None of this is
 impossible to solve. Together it turns "swap the dataplane" into a
