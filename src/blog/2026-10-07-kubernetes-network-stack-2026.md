@@ -37,6 +37,14 @@ outside the cluster without a load balancer in front. And the same setup works
 on a bare-metal host and in a VM, there is no "VM flavour" of the network to
 maintain.
 
+Our clusters live in isolated data centers, so they are reasonably well
+protected from the outside already. We still don't trust that alone and use
+Calico network policies heavily, both `NetworkPolicy` and
+`GlobalNetworkPolicy`. That got complicated enough that I wrote a
+[Calico policy visualiser](https://sbulav.github.io/calico-visualiser/) earlier
+this year, which some of you may have already seen or used. Keeping the policy
+model we have built around is one more reason not to switch CNI lightly.
+
 It's a boring setup, and I mean that as a compliment. When something breaks,
 `birdcl show protocols`, `ip route get` and `nft list table ip kube-proxy`
 tell you almost everything. There is nothing exotic in the data path, so
