@@ -17,17 +17,31 @@ re-discover the same dead ends next year.
 
 ## What we run today
 
-At work, we run Calico with the BIRD backend and plain BGP. No overlay, no
-IPIP, no VXLAN. Pod and service CIDRs are routed in the fabric like any other
-network, so every pod has a real, reachable address and traffic leaves the node
-without SNAT. Each node peers with a pair of route reflectors, the node-to-node
-mesh is off, and nodes announce their pod block plus the aggregated service
-CIDR. Felix runs the iptables dataplane (with the nft backend, as on any
-modern distro), and kube-proxy is in `nftables` mode.
+At work, we have Kubernetes clusters with a mix of bare-metal machines and VMs.
+To handle networking for them, we run Calico with the BIRD backend and plain
+BGP. No overlay, no IPIP, no VXLAN. Pod and service CIDRs are routed in the
+fabric like any other network, so every pod has a real, reachable address and
+traffic leaves the node without SNAT. Each node peers with a pair of route
+reflectors, the node-to-node mesh is off, and nodes announce their pod block
+plus the aggregated service CIDR. Felix runs the iptables dataplane (with the
+nft backend, as on any modern distro), and kube-proxy is in `nftables` mode.
+
+This design has served us well. Without encapsulation there is no overhead on
+the data path, so pod-to-pod traffic runs at the speed of the NIC, and MTU is
+whatever the fabric gives you. Because nothing is NATed, the source IP you see
+on a firewall or in an application log is the real pod IP, which makes network
+policies and audits a lot simpler. Pod routes are visible from the network side
+too, so when we work with the network team on an incident we look at the same
+routing table. Announcing the service CIDR means ClusterIPs are reachable from
+outside the cluster without a load balancer in front. And the same setup works
+on a bare-metal host and in a VM, there is no "VM flavour" of the network to
+maintain.
 
 It's a boring setup, and I mean that as a compliment. When something breaks,
 `birdcl show protocols`, `ip route get` and `nft list table ip kube-proxy`
-tell you almost everything. The whole team knows how to read it.
+tell you almost everything. There is nothing exotic in the data path, so
+standard Linux tools like `tcpdump`, `conntrack` and `ip route` show you the
+truth. The whole team knows how to read it.
 
 ## Why Calico
 
@@ -77,9 +91,10 @@ planes, and I could not find anything documented about how kube-vip's own BGP
 sessions behave on a VPP node. "Probably fine" is not a good answer for the
 thing `kubectl` depends on.
 
-Our nodes are VMs. With virtio or DPDK uplinks VPP wants hugepages, and
-AF_XDP is the alternative. Either way the node image and the provisioning
-pipeline change, and that is a fleet-wide change for a network feature.
+A good part of our nodes are VMs. With virtio or DPDK uplinks VPP wants
+hugepages, and AF_XDP is the alternative. Bare-metal nodes need their own
+driver story on top. Either way the node image and the provisioning pipeline
+change, and that is a fleet-wide change for a network feature.
 
 VPP also replaces kube-proxy with its own service implementation. Probably an
 upgrade in raw numbers, but the documented gaps are real (no session affinity,
