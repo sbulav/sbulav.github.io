@@ -120,8 +120,14 @@ May 2026. Calico 3.33 is out, and there is no matching VPP release at the time
 of writing. Being pinned to N-1 on the CNI is not a blocker, but it is one more
 thing to track.
 
-None of this is impossible to solve. Together it turns "swap the dataplane"
-into a multi-quarter project, with BFD lost at the end of it.
+To be clear, the performance gain is real. In our own tests VPP gave us
+around XX% more throughput on the same hardware, and that is not something I
+can wave away. That is why we keep coming back to it, and we will evaluate it
+again. For now, though, the balance is against it: it is not stable enough for
+us, it has no BFD, and the community around it is tiny compared to plain
+Calico or Cilium, which matters when you hit a bug at 3 a.m. None of this is
+impossible to solve. Together it turns "swap the dataplane" into a
+multi-quarter project, with BFD lost at the end of it.
 
 ## Why not Cilium
 
