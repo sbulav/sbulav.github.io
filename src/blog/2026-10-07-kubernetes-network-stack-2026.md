@@ -106,17 +106,14 @@ on kube-vip in BGP mode to announce the API server VIP, and I could not find
 anything documented about how it behaves behind VPP. "Probably fine" is not a
 good answer for the thing `kubectl` depends on.
 
-A good part of our nodes are VMs. With virtio or DPDK uplinks VPP wants
-hugepages, and AF_XDP is the alternative. Bare-metal nodes need their own
-driver story on top. Either way the node image and the provisioning pipeline
-change, and that is a fleet-wide change for a network feature.
-
 VPP also replaces kube-proxy with its own service implementation. Probably an
 upgrade in raw numbers, but the documented gaps are real (no session affinity,
 some HostEndpoint options ignored). More importantly, all our runbooks are
 built around `iptables`, `nft`, `conntrack` and `tcpdump` on the host. With
 VPP the dataplane is simply not visible there anymore, you debug with
-`vppctl`. Everyone on call has to learn a new toolbox.
+`vppctl`. Everyone on call has to learn a new toolbox. Add the node
+prerequisites on top (hugepages, a VPP driver matching each NIC type across
+VMs and bare metal), and the node image changes as well.
 
 And there is release lag. The VPP dataplane release for Calico 3.32 came out in
 May 2026. Calico 3.33 is out, and there is no matching VPP release at the time
