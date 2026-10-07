@@ -54,12 +54,12 @@ predictable.
 
 The second is BFD. With BGP alone, when a node goes down for any reason (a
 kernel panic, a dead hypervisor host, a pulled cable), the route reflectors
-keep believing it is there until the hold timer expires. Ours is 90 seconds.
-For all that time the fabric keeps sending traffic for that node's pod block,
-and its share of the service CIDR, into a black hole. Kubernetes itself notices
-nothing for a while either, so from the user's side it is simply 90+ seconds
-of timeouts. That is not acceptable for us. With BFD the failure is detected in
-well under a second, the routes are withdrawn, and the rest of the cluster
+keep believing it is there until the hold timer expires.  For all that time the
+fabric keeps sending traffic for that node's pod block, and its share of the
+service CIDR, into a black hole. Kubernetes itself notices nothing for a while
+either, so from the user's side it is simply 90+ seconds of timeouts. That is
+not acceptable for us. With BFD the failure is detected in well under a second,
+the routes are withdrawn, and the rest of the cluster
 carries on as if nothing happened.
 
 Calico open source does not support BFD. The
@@ -83,7 +83,11 @@ performance. Every time I look at it, though, I end up with the same list.
 
 The first item is BGP itself. The VPP dataplane doesn't use BIRD, it runs its
 own agent based on GoBGP, and that agent has no BFD. Our BIRD template patch
-has nowhere to live. Moving to VPP today means giving up the one thing we
+has nowhere to live. This one may change, though. GoBGP
+[merged built-in BFD](https://github.com/osrg/gobgp/issues/2563) in May 2026
+and shipped it in v4.6.0. But the VPP dataplane still pins GoBGP v3.35 from
+spring 2025, and v3 to v4 is a major version jump, so nothing has reached
+Calico VPP yet. Until it does, moving to VPP means giving up the one thing we
 modified Calico for in the first place.
 
 Then there is the NIC. VPP grabs the uplink interface and gives the host back
@@ -117,19 +121,25 @@ into a multi-quarter project, with BFD lost at the end of it.
 ## Why not Cilium
 
 Cilium comes up in every discussion about Kubernetes networking, and for good
-reason. But for a BGP-based, no-overlay setup like ours it has the same
-problem in a different shape.
+reason. I know where the community is: Cilium is far more popular these days,
+most new clusters I hear about start with it, and Calico is treated as the
+older choice. I don't disagree with the popularity, but Calico still holds its
+ground for what we need. For a BGP-based, no-overlay setup like ours Cilium
+has the same problem as VPP, in a different shape.
 
 Open-source Cilium does not support BFD. The
 [documentation](https://docs.cilium.io/en/latest/network/bgp-control-plane/bgp-control-plane-operation/)
 says so directly, and the
 [tracking issue](https://github.com/cilium/cilium/issues/22394) has been open
-since late 2022. In August 2026 a community pull request appeared that adds
-BFD to the BGP peer config on top of GoBGP. It is still a draft, and the
-maintainers asked for a formal design proposal before going further, so it is
-work in progress rather than something I can plan an upgrade around. Isovalent
-Enterprise has had BFD since their 1.16 release, which tells you where the
-feature sits commercially.
+since late 2022. The building blocks are there now: Cilium already runs on a
+GoBGP v4 release that includes the new built-in BFD, and in August 2026 a
+community pull request appeared that wires it into the BGP peer config. It is
+still a draft, and the maintainers asked for a formal design proposal before
+going further, so it is work in progress rather than something I can plan an
+upgrade around. Isovalent Enterprise has had BFD since their 1.16 release,
+which tells you where the feature sits commercially. When BFD ships in
+open-source Cilium we will evaluate it seriously, and I mean that: it would
+remove our main objection.
 
 The second issue is how much the BGP side of Cilium has moved. The MetalLB-based
 BGP was deprecated in 1.14 and removed in 1.17. The first BGP Control Plane API
@@ -153,5 +163,6 @@ anything we need badly enough to lose BFD and rebuild half of our operations
 around it.
 
 Things I'm watching for next year: native BFD in open-source Calico, the
-Cilium BFD proposal, and whether the VPP dataplane picks up BFD once GoBGP is
-there anyway. If any of those land, this post gets a sequel.
+Cilium BFD pull request, and whether the VPP dataplane moves to GoBGP v4 and
+picks up BFD with it. If any of those land, this post gets a sequel, and
+possibly a migration plan.
