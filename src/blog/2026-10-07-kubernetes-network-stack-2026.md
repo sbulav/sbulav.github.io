@@ -98,13 +98,19 @@ spring 2025, and v3 to v4 is a major version jump, so nothing has reached
 Calico VPP yet. Until it does, moving to VPP means giving up the one thing we
 modified Calico for in the first place.
 
-Then there is the NIC. VPP grabs the uplink interface and gives the host back
-a tap device with the same name and addresses. Everything in the host network
-namespace (SSH, node exporter, kube-vip) now goes through a punt path. We rely
-on kube-vip in BGP mode to announce the API server VIP from the control
-planes, and I could not find anything documented about how kube-vip's own BGP
-sessions behave on a VPP node. "Probably fine" is not a good answer for the
-thing `kubectl` depends on.
+Then there is the NIC. VPP takes the physical uplink away from the kernel and
+owns it. In its place the host gets a tap device with the same name, MAC and
+IP addresses, so at first glance nothing changed. In reality every packet to
+or from the host itself (SSH, node exporter, kubelet, kube-vip) now arrives at
+VPP first, gets classified as "not for a pod, hand it to the kernel", and is
+copied over that tap into the host stack. The reverse happens on the way out.
+It works, but the host is now a tenant behind the dataplane rather than the
+owner of the interface, with an extra hop and a new set of failure modes for
+everything that runs with `hostNetwork`. We rely on kube-vip in BGP mode to
+announce the API server VIP from the control planes, and I could not find
+anything documented about how kube-vip's own BGP sessions behave once they go
+through that tap. "Probably fine" is not a good answer for the thing `kubectl`
+depends on.
 
 A good part of our nodes are VMs. With virtio or DPDK uplinks VPP wants
 hugepages, and AF_XDP is the alternative. Bare-metal nodes need their own
