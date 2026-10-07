@@ -1,0 +1,139 @@
+---
+title: "Our Kubernetes Network Stack in 2026: Still Calico, BGP and BFD"
+date: 2026-10-07
+categories:
+  - kubernetes
+tags:
+  - kubernetes
+  - calico
+  - bgp
+comments: true
+---
+
+Every year or so I sit down and ask the same question: is it time to change
+the network stack in our Kubernetes clusters? In 2026 the answer is once again
+no. This post is my attempt to write down why, mostly so I don't have to
+re-discover the same dead ends next year.
+
+## What we run today
+
+At work, we run Calico with the BIRD backend and plain BGP. No overlay, no
+IPIP, no VXLAN. Pod and service CIDRs are routed in the fabric like any other
+network, so every pod has a real, reachable address and traffic leaves the node
+without SNAT. Each node peers with a pair of route reflectors, the node-to-node
+mesh is off, and nodes announce their pod block plus the aggregated service
+CIDR. Felix runs the iptables dataplane (with the nft backend, as on any
+modern distro), and kube-proxy is in `nftables` mode.
+
+It's a boring setup, and I mean that as a compliment. When something breaks,
+`birdcl show protocols`, `ip route get` and `nft list table ip kube-proxy`
+tell you almost everything. The whole team knows how to read it.
+
+## Why Calico
+
+Two reasons, and both are about BGP.
+
+The first is that Calico's BGP support is mature. Route reflectors, iBGP and
+eBGP, per-node ASNs, custom listen ports, service CIDR advertisement, all of it
+has worked for years. We don't need anything fancy here, we need it to be
+predictable.
+
+The second is BFD. With BGP alone, a dead peer is noticed when the hold timer
+expires. Ours is 90 seconds. That is a long time for a cluster: routes age out,
+workers go `NotReady`, pods stop scheduling, and the symptoms look like a
+kubelet problem rather than a network one. We have been through that cascade
+more than once. BFD brings failure detection down to sub-second and makes the
+whole thing a non-event.
+
+Calico open source does not support BFD. The
+[feature request](https://github.com/projectcalico/calico/issues/4607) has
+been open since 2021, Calico Enterprise has it, and the latest open-source
+release (3.33.0, October 2026) still ships without it. The good news is that
+BIRD itself supports BFD perfectly well, and Calico generates its BIRD config
+from templates. A small customization of those templates is enough to enable
+BFD on the sessions towards the route reflectors. It's not an officially
+supported path, and we have to re-check it on every Calico upgrade, but the
+change is tiny and has been stable for us.
+
+So we have BGP plus BFD with a well-understood CNI. Which is exactly what makes
+the alternatives a hard sell.
+
+## Why not Calico VPP
+
+Calico VPP is the option I wanted to like the most. It is GA since Calico
+3.27, it keeps the Calico API and policy model, and it promises a lot of
+performance. Every time I look at it, though, I end up with the same list.
+
+The first item is BGP itself. The VPP dataplane doesn't use BIRD, it runs its
+own agent based on GoBGP, and that agent has no BFD. Our BIRD template patch
+has nowhere to live. Moving to VPP today means giving up the one thing we
+modified Calico for in the first place.
+
+Then there is the NIC. VPP grabs the uplink interface and gives the host back
+a tap device with the same name and addresses. Everything in the host network
+namespace (SSH, node exporter, kube-vip) now goes through a punt path. We rely
+on kube-vip in BGP mode to announce the API server VIP from the control
+planes, and I could not find anything documented about how kube-vip's own BGP
+sessions behave on a VPP node. "Probably fine" is not a good answer for the
+thing `kubectl` depends on.
+
+Our nodes are VMs. With virtio or DPDK uplinks VPP wants hugepages, and
+AF_XDP is the alternative. Either way the node image and the provisioning
+pipeline change, and that is a fleet-wide change for a network feature.
+
+VPP also replaces kube-proxy with its own service implementation. Probably an
+upgrade in raw numbers, but the documented gaps are real (no session affinity,
+some HostEndpoint options ignored). More importantly, all our runbooks are
+built around `iptables`, `nft`, `conntrack` and `tcpdump` on the host. With
+VPP the dataplane is simply not visible there anymore, you debug with
+`vppctl`. Everyone on call has to learn a new toolbox.
+
+And there is release lag. The VPP dataplane release for Calico 3.32 came out in
+May 2026. Calico 3.33 is out, and there is no matching VPP release at the time
+of writing. Being pinned to N-1 on the CNI is not a blocker, but it is one more
+thing to track.
+
+None of this is impossible to solve. Together it turns "swap the dataplane"
+into a multi-quarter project, with BFD lost at the end of it.
+
+## Why not Cilium
+
+Cilium comes up in every discussion about Kubernetes networking, and for good
+reason. But for a BGP-based, no-overlay setup like ours it has the same
+problem in a different shape.
+
+Open-source Cilium does not support BFD. The
+[documentation](https://docs.cilium.io/en/latest/network/bgp-control-plane/bgp-control-plane-operation/)
+says so directly, and the
+[tracking issue](https://github.com/cilium/cilium/issues/22394) has been open
+since late 2022. In August 2026 a community pull request appeared that adds
+BFD to the BGP peer config on top of GoBGP. It is still a draft, and the
+maintainers asked for a formal design proposal before going further, so it is
+work in progress rather than something I can plan an upgrade around. Isovalent
+Enterprise has had BFD since their 1.16 release, which tells you where the
+feature sits commercially.
+
+The second issue is how much the BGP side of Cilium has moved. The MetalLB-based
+BGP was deprecated in 1.14 and removed in 1.17. The first BGP Control Plane API
+(`CiliumBGPPeeringPolicy`) was deprecated in 1.18 and removed in 1.19. The v2
+CRDs went from `v2alpha1` to `v2`, and the alpha versions are being dropped as
+well. If we had migrated to Cilium two or three years ago, we would have
+rewritten our BGP configuration at least twice by now, with each rewrite
+landing in the middle of a cluster upgrade. The current API looks stable, but I
+would rather watch it stay stable for a while than find out the hard way.
+
+Plus, migrating CNI on a running cluster is painful regardless of the
+destination. We would need a very good reason, and "the same BGP without BFD"
+is the opposite of one.
+
+## Conclusion
+
+For 2026 we stay on Calico with BIRD, BGP to the route reflectors, and BFD
+enabled through a small template change. The alternatives are not bad. Calico
+VPP is GA and Cilium's BGP Control Plane is solid. They just don't give us
+anything we need badly enough to lose BFD and rebuild half of our operations
+around it.
+
+Things I'm watching for next year: native BFD in open-source Calico, the
+Cilium BFD proposal, and whether the VPP dataplane picks up BFD once GoBGP is
+there anyway. If any of those land, this post gets a sequel.
