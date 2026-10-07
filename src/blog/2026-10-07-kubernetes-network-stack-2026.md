@@ -52,12 +52,15 @@ eBGP, per-node ASNs, custom listen ports, service CIDR advertisement, all of it
 has worked for years. We don't need anything fancy here, we need it to be
 predictable.
 
-The second is BFD. With BGP alone, a dead peer is noticed when the hold timer
-expires. Ours is 90 seconds. That is a long time for a cluster: routes age out,
-workers go `NotReady`, pods stop scheduling, and the symptoms look like a
-kubelet problem rather than a network one. We have been through that cascade
-more than once. BFD brings failure detection down to sub-second and makes the
-whole thing a non-event.
+The second is BFD. With BGP alone, when a node goes down for any reason (a
+kernel panic, a dead hypervisor host, a pulled cable), the route reflectors
+keep believing it is there until the hold timer expires. Ours is 90 seconds.
+For all that time the fabric keeps sending traffic for that node's pod block,
+and its share of the service CIDR, into a black hole. Kubernetes itself notices
+nothing for a while either, so from the user's side it is simply 90+ seconds
+of timeouts. That is not acceptable for us. With BFD the failure is detected in
+well under a second, the routes are withdrawn, and the rest of the cluster
+carries on as if nothing happened.
 
 Calico open source does not support BFD. The
 [feature request](https://github.com/projectcalico/calico/issues/4607) has
