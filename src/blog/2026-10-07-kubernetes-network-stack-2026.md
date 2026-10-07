@@ -164,6 +164,24 @@ rewritten our BGP configuration at least twice by now, with each rewrite
 landing in the middle of a cluster upgrade. The current API looks stable, but I
 would rather watch it stay stable for a while than find out the hard way.
 
+The third one is troubleshooting. eBPF is the reason Cilium is fast, and I
+don't dispute the numbers. But it also moves the dataplane out of the places
+where Linux tools look. With kube-proxy replacement there are no Service rules
+in `iptables` or `nft` at all, the
+[docs](https://docs.cilium.io/en/stable/network/kubernetes/kubeproxy-free/)
+even tell you to check that they are absent. Connection tracking lives in BPF
+maps, so `conntrack -L` is empty of pod flows. With
+[BPF host routing](https://docs.cilium.io/en/stable/operations/performance/tuning/)
+packets skip netfilter and most of the host stack, and anything handled at the
+XDP layer never reaches `tcpdump`. What you get instead is `cilium-dbg
+monitor`, `cilium-dbg bpf ct list` and friends, `pwru` for the hard cases, and
+Hubble, which is basically the one tool that shows you what happened to a
+packet and why it was dropped. Hubble Relay and UI are off by default, so you
+also have to deploy and run them. These tools are good. They are also a
+completely different skill set, and every runbook we have for "pod cannot reach
+X" would need to be rewritten from scratch. That cost is the same one I listed
+for VPP, just with better documentation.
+
 Plus, migrating CNI on a running cluster is painful regardless of the
 destination. We would need a very good reason, and "the same BGP without BFD"
 is the opposite of one.
