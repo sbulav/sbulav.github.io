@@ -34,6 +34,9 @@ build: copy-calico
 
 # Google Analytics tracking ID
 GA_ID = G-P20LFSLH20
+# Hosts Google Analytics needs in the visualiser's Content-Security-Policy
+GA_SCRIPT_SRC = https://www.googletagmanager.com
+GA_IMG_SRC = https://*.google-analytics.com https://*.googletagmanager.com
 
 # Copy calico-visualiser from pre-built source
 copy-calico:
@@ -41,8 +44,26 @@ copy-calico:
 	cp -r ../calico-policy-visualiser/dist public/calico-visualiser
 	sed -i '/calico-visualiser\//!{s|href="/|href="/calico-visualiser/|g; s|src="/|src="/calico-visualiser/|g}' \
 		public/calico-visualiser/index.html
-	# Inject Google Analytics script after </title>
-	sed -i '/<\/title>/a\\    <!-- Google Analytics -->\n    <script async src="https://www.googletagmanager.com/gtag/js?id=$(GA_ID)"></script>\n    <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","$(GA_ID)");</script>' \
+	# The visualiser enforces a Content-Security-Policy meta tag (one line). Fail if
+	# the build has none, then relax it for Google Analytics: allow the GA hosts and
+	# drop Trusted Types, because gtag.js writes to DOM script sinks.
+	grep -q '<meta http-equiv="Content-Security-Policy"' public/calico-visualiser/index.html
+	sed -i "/http-equiv=\"Content-Security-Policy\"/{s|script-src 'self'|& $(GA_SCRIPT_SRC)|; s|img-src 'self' data:|& $(GA_IMG_SRC)|; s|; require-trusted-types-for 'script'||;}" \
+		public/calico-visualiser/index.html
+	grep -qF "script-src 'self' $(GA_SCRIPT_SRC);" public/calico-visualiser/index.html
+	grep -qF "img-src 'self' data: $(GA_IMG_SRC);" public/calico-visualiser/index.html
+	! grep -q 'require-trusted-types-for' public/calico-visualiser/index.html
+	# The gtag config is a same-origin file: the CSP allows no inline scripts.
+	# page_location drops the query string and hash, which can carry a policy
+	# (?policy=, ?url=, #policy=).
+	printf '%s\n' \
+		'window.dataLayer=window.dataLayer||[];' \
+		'function gtag(){dataLayer.push(arguments);}' \
+		'gtag("js",new Date());' \
+		'gtag("config","$(GA_ID)",{page_location:location.origin+location.pathname});' \
+		> public/calico-visualiser/ga-init.js
+	# Inject Google Analytics scripts after </title>
+	sed -i '/<\/title>/a\\    <!-- Google Analytics -->\n    <script async src="https://www.googletagmanager.com/gtag/js?id=$(GA_ID)"></script>\n    <script src="/calico-visualiser/ga-init.js"></script>' \
 		public/calico-visualiser/index.html
 
 # Preview production build
