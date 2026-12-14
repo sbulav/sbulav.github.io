@@ -5,36 +5,40 @@ import Giscus from '../components/Giscus.astro';
 import TableOfContents from '../components/TableOfContents.astro';
 import { formatDate, readingTime, slugify } from '../lib/utils';
 
+import type { RelatedPost } from '../lib/relatedPosts';
+
 interface Props {
   title: string;
-  description?: string;
+  description: string;
   date: Date;
+  lastmod?: Date;
+  ogImage: string;
+  sourceUrl: string;
   categories: string[];
   tags: string[];
   toc?: boolean;
-  comments?: boolean;
-  body?: string;
-  headings?: Array<{ depth: number; slug: string; text: string }>;
-  slug?: string;
+  comments: boolean;
+  body: string;
+  headings: Array<{ depth: number; slug: string; text: string }>;
+  related: RelatedPost[];
+  slug: string;
 }
 
-const { title, description, date, categories, tags, toc = false, comments = true, body = '', headings = [], slug = '' } = Astro.props;
-const readTime = readingTime(body);
-const catPath = categories.map(c => c.toLowerCase()).join('/');
-// Extract filename from slug (e.g., "til/til-webrtc-landing-page" -> "til-webrtc-landing-page.md")
-const filename = slug ? slug.split('/').pop() + '.md' : title.toLowerCase().replace(/\s+/g, '-').slice(0, 40) + '.md';
+const {
+  title, description, date, lastmod, ogImage, sourceUrl, categories, tags,
+  toc, comments, body, headings, related, slug,
+} = Astro.props;
+const updated = lastmod && formatDate(lastmod) > formatDate(date) ? lastmod : undefined;
+const filename = `${slug.split('/').pop()}.md`;
 const canonicalUrl = Astro.site ? new URL(`/${slug}/`, Astro.site).href : undefined;
-const ogImage = Astro.site
-  ? new URL('/assets/images/bio-photo.jpg', Astro.site).href
-  : '/assets/images/bio-photo.jpg';
-const metaDescription = description || `${title} - Cloud Alchemist blog post`;
 
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'BlogPosting',
   headline: title,
-  description: metaDescription,
+  description,
   datePublished: date.toISOString(),
+  dateModified: updated?.toISOString(),
   url: canonicalUrl,
   image: ogImage,
   keywords: tags.join(', '),
@@ -54,7 +58,7 @@ const jsonLd = {
 
 <BaseLayout
   title={title}
-  description={metaDescription}
+  description={description}
   canonicalUrl={canonicalUrl}
   ogType="article"
   ogImage={ogImage}
@@ -63,104 +67,83 @@ const jsonLd = {
   <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   <div class="relative">
     <Sidebar />
-    <article class="mt-4">
-      <!-- Terminal-style header -->
-      <div class="mb-8 border border-border rounded-lg bg-bg-secondary p-5 font-mono text-sm">
-        <!-- Command line -->
-        <div class="text-fg-dim mb-3">
-          <span class="text-accent">~/blog{catPath ? `/${catPath}` : ''}</span>
-          <span class="text-fg-dim"> $ </span>
-          <span class="text-fg">cat</span>
-          <span class="text-tag"> {filename}</span>
+    <article data-source-url={sourceUrl} class="mt-1 sm:mt-4 [overflow-wrap:anywhere]">
+      <header class="mx-auto mb-6 max-w-[76ch] border-b border-border pb-5">
+        <div class="text-xs text-accent sm:text-sm">
+          <a href="/" class="hover:underline">~/blog</a>{categories.map(category => (
+            <>/<a href={`/categories/${slugify(category)}/`} class="hover:underline">{category.toLowerCase()}</a></>
+          ))}
+          <span class="hidden sm:inline">
+            <span class="text-fg-dim"> $ </span>
+            <span class="text-fg">cat </span>
+            <a href={sourceUrl} class="text-tag hover:underline">{filename}</a>
+          </span>
         </div>
-
-        <div class="border-t border-border my-3"></div>
-
-        <!-- Metadata -->
-        <div class="grid gap-1.5 text-sm">
-          <div class="flex items-center gap-2">
-            <span class="text-fg-dim w-24">title:</span>
-            <h1 class="text-fg">{title}</h1>
-          </div>
-
-          <div class="flex items-center gap-2">
-            <span class="text-fg-dim w-24">date:</span>
-            <time datetime={date.toISOString()} class="text-date">
-              {formatDate(date)}
-            </time>
-          </div>
-
-          {categories.length > 0 && (
-            <div class="flex items-center gap-2">
-              <span class="text-fg-dim w-24">categories:</span>
-              <span class="flex flex-wrap gap-2">
-                {categories.map((cat, i) => (
-                  <span>
-                    <a href={`/categories/${slugify(cat)}/`} class="text-category hover:text-category-hover hover:underline transition-colors">
-                      {cat.toLowerCase()}
-                    </a>
-                    {i < categories.length - 1 && <span class="text-fg-dim">, </span>}
-                  </span>
-                ))}
-              </span>
-            </div>
+        <h1 class="my-3 text-[clamp(1.375rem,2.1vw,1.875rem)] font-bold leading-snug tracking-tight">
+          {title}
+        </h1>
+        <div class="flex flex-wrap gap-x-6 gap-y-1 text-xs text-fg-muted sm:text-sm">
+          <span>
+            date: <time datetime={date.toISOString()} class="text-date">{formatDate(date)}</time>
+          </span>
+          {updated && (
+            <span>
+              updated: <time datetime={updated.toISOString()} class="text-date">
+                {formatDate(updated)}
+              </time>
+            </span>
           )}
-
-          {tags.length > 0 && (
-            <div class="flex items-center gap-2">
-              <span class="text-fg-dim w-24">tags:</span>
-              <span class="flex flex-wrap gap-2">
-                {tags.map((tag, i) => (
-                  <span>
-                    <a href={`/tags/${slugify(tag)}/`} class="text-tag hover:text-tag-hover hover:underline transition-colors">
-                      {tag.toLowerCase()}
-                    </a>
-                    {i < tags.length - 1 && <span class="text-fg-dim">, </span>}
-                  </span>
-                ))}
-              </span>
-            </div>
-          )}
-
-          <div class="flex items-center gap-2">
-            <span class="text-fg-dim w-24">reading:</span>
-            <span class="text-date">{readTime} min</span>
-          </div>
+          <span>reading: <span class="text-date">{readingTime(body)} min</span></span>
         </div>
-      </div>
+      </header>
 
-      <!-- Table of contents -->
-      {toc && headings.length > 0 && (
-        <TableOfContents headings={headings} />
-      )}
+      <TableOfContents headings={headings} enabled={toc} />
 
-      <!-- Post content -->
-      <div class="prose">
+      <div class="prose post-body">
         <slot />
       </div>
 
-      <!-- Tags footer -->
-      {tags.length > 0 && (
-        <div class="mt-12 border-t border-border pt-6">
-          <div class="flex flex-wrap gap-2">
+      <div class="mx-auto max-w-[76ch]">
+        {tags.length > 0 && (
+          <div class="mt-10 flex flex-wrap gap-2 border-t border-border pt-6">
             {tags.map(tag => (
               <a
                 href={`/tags/${slugify(tag)}/`}
-                class="rounded border border-border bg-bg-secondary px-3 py-1.5 text-sm text-tag hover:border-tag hover:text-tag-hover transition-colors"
+                class="rounded border border-border bg-bg-secondary px-3 py-1.5 text-sm
+                  text-tag hover:border-tag hover:text-tag-hover transition-colors"
               >
                 #{tag.toLowerCase()}
               </a>
             ))}
           </div>
-        </div>
-      )}
-
-      <!-- Comments -->
-      {comments && (
-        <div class="mt-12 border-t border-border pt-6">
-          <Giscus />
-        </div>
-      )}
+        )}
+        {related.length > 0 && (
+          <nav aria-label="Related posts" class="mt-8">
+            <h2 class="mb-3 text-lg font-semibold">Related posts</h2>
+            <ul class="space-y-2">
+              {related.map(post => (
+                <li>
+                  <a class="text-accent hover:underline" href={`/${post.slug}/`}>{post.title}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+        {comments && (
+          <div class="mt-12 border-t border-border pt-6">
+            <Giscus />
+          </div>
+        )}
+      </div>
     </article>
   </div>
 </BaseLayout>
+
+<script>
+  import { enhancePost } from '../lib/enhancePost';
+
+  document.addEventListener('astro:page-load', () => {
+    const post = document.querySelector<HTMLElement>('.post-body');
+    if (post) enhancePost(post);
+  });
+</script>

@@ -1,35 +1,51 @@
 ---
 import { getCollection, render } from 'astro:content';
 import PostLayout from '../layouts/PostLayout.astro';
+import { relatedPosts } from '../lib/relatedPosts';
+import { getOgImageUrl } from '../lib/social';
 import { getPostSlug, excerpt } from '../lib/utils';
 
-export async function getStaticPaths() {
-  const posts = await getCollection('blog');
-  return posts.map(post => {
-    const slug = getPostSlug(post.id, post.data.categories);
-    return {
-      params: { slug },
-      props: { post },
-    };
-  });
+import type { GetStaticPaths } from 'astro';
+import type { CollectionEntry } from 'astro:content';
+import type { RelatedPost } from '../lib/relatedPosts';
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+  related: RelatedPost[];
 }
 
-const { post } = Astro.props;
+export const getStaticPaths: GetStaticPaths = async () => {
+  const posts = await getCollection('blog');
+  return posts.map(post => ({
+    params: { slug: getPostSlug(post.id, post.data.categories) },
+    props: { post, related: relatedPosts(post, posts) },
+  }));
+};
+
+const { post, related } = Astro.props;
 const { Content, headings } = await render(post);
 const slug = getPostSlug(post.id, post.data.categories);
 const description = post.data.description || excerpt(post.body || '');
+const source = post.filePath ?? `src/blog/${post.id}.md`;
+// Legacy posts may declare both Jekyll's last_modified_at and lastmod.
+const { lastmod, last_modified_at: modified } = post.data;
+const latestUpdate = modified && (!lastmod || modified > lastmod) ? modified : lastmod;
 ---
 
 <PostLayout
   title={post.data.title}
   description={description}
+  ogImage={getOgImageUrl(post.id)}
+  sourceUrl={`https://github.com/sbulav/sbulav.github.io/blob/master/${source}`}
   date={post.data.date}
+  lastmod={latestUpdate}
   categories={post.data.categories}
   tags={post.data.tags}
   toc={post.data.toc}
   comments={post.data.comments}
   body={post.body || ''}
   headings={headings}
+  related={related}
   slug={slug}
 >
   <Content />
