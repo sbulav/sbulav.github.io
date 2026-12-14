@@ -1,4 +1,5 @@
 import { navigate } from 'astro:transitions/client';
+import { author } from '../config/site';
 import { themes } from './themes';
 import { slugify } from './utils';
 
@@ -107,7 +108,7 @@ export function getCommands(
         show([], `Keyboard shortcuts ${document.documentElement.dataset.shortcuts}`);
       },
     },
-    linkChoice(':github', 'https://github.com/sbulav', 'GitHub profile'),
+    linkChoice(':github', author.github, 'GitHub profile'),
     linkChoice(':home', '/', 'Home'),
     linkChoice(':recent', '/posts/', 'All posts'),
     linkChoice(':tags', '/tags/', 'All tags'),

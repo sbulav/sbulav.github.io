@@ -4,6 +4,7 @@ import ListingLayout from '../layouts/ListingLayout.astro';
 import GitHubMobileProfile from '../components/GitHubMobileProfile.astro';
 import PostCard from '../components/PostCard.astro';
 import Pagination from '../components/Pagination.astro';
+import { author, siteDescription, siteTitle } from '../config/site';
 import { excerpt, sortPostsByDate, getPostSlug, POSTS_PER_PAGE } from '../lib/utils';
 
 const allPosts = sortPostsByDate(await getCollection('blog'));
@@ -17,36 +18,32 @@ const jsonLd = {
     {
       '@type': 'WebSite',
       '@id': `${siteUrl}#website`,
-      name: 'Cloud Alchemist',
+      name: siteTitle,
       url: siteUrl,
-      description:
-        'Personal blog with emphasis on cloud-native technologies, by a Senior DevOps Engineer experienced in AWS, Kubernetes, Terraform, ArgoCD, and NixOS.',
+      description: siteDescription,
       inLanguage: 'en',
       publisher: { '@id': `${siteUrl}#person` },
     },
     {
       '@type': 'Person',
       '@id': `${siteUrl}#person`,
-      name: 'Sergei Bulavintsev',
+      name: author.name,
       url: `${siteUrl}about/`,
       image: `${siteUrl}assets/images/bio-photo.jpg`,
-      jobTitle: 'Senior DevOps Engineer',
-      sameAs: [
-        'https://github.com/sbulav',
-        'https://www.linkedin.com/in/sergey-bulavintsev-3001ba45/',
-      ],
+      jobTitle: author.role,
+      sameAs: [author.github, author.linkedin],
     },
   ],
 };
 ---
 
-<ListingLayout title="Cloud Alchemist">
+<ListingLayout title={siteTitle}>
   <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   <!-- Profile card for screens too narrow for the sidebar -->
   <GitHubMobileProfile />
 
   <div class="mb-6">
-    <h1 class="sr-only">Cloud Alchemist</h1>
+    <h1 class="sr-only">{siteTitle}</h1>
     <div class="font-mono text-xs text-fg-dim">
       <span class="text-accent">~/blog</span>
       <span> $ </span>

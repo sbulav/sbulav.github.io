@@ -1,24 +1,27 @@
 ---
+import { author } from '../config/site';
 import { fetchGitHubStats } from '../lib/github';
 
 const github = await fetchGitHubStats();
 ---
 
-<div class="2xl:hidden mb-8 border border-border rounded-lg p-5 bg-bg-secondary/30">
-  <div class="flex items-center gap-4">
+<div class="2xl:hidden mb-8 border border-border rounded-lg p-3 min-[380px]:p-5 bg-bg-secondary/30">
+  <div class="flex items-center gap-2 min-[380px]:gap-4">
     <img
       src={github.avatarUrl}
-      alt="Sergei Bulavintsev"
-      class="h-16 w-16 rounded-full border-2 border-accent"
+      alt={author.name}
+      class="size-12 shrink-0 rounded-full min-[380px]:size-16 border-2 border-accent"
       loading="eager"
     />
     <div>
-      <h3 class="font-mono text-base font-bold text-fg">Sergei Bulavintsev</h3>
-      <p class="font-mono text-xs text-fg-dim">Senior DevOps Engineer</p>
-      <p class="font-mono text-xs text-fg-dim">AWS, Kubernetes, Nix, GitOps</p>
-      <div class="flex gap-4 mt-1 font-mono text-xs">
+      <h3 class="font-mono text-sm min-[380px]:text-base font-bold text-fg">{author.name}</h3>
+      <p class="font-mono text-xs text-fg-dim">{author.role}</p>
+      {author.interests.map(line => (
+        <p class="font-mono text-xs text-fg-dim">{line}</p>
+      ))}
+      <div class="flex flex-wrap gap-2 min-[380px]:gap-4 mt-1 font-mono text-xs">
         <a
-          href="https://github.com/sbulav"
+          href={author.github}
           class="flex items-center gap-1 text-accent hover:text-accent-hover"
           target="_blank"
           rel="noopener noreferrer"
@@ -27,7 +30,7 @@ const github = await fetchGitHubStats();
           GitHub
         </a>
         <a
-          href="https://www.linkedin.com/in/sergey-bulavintsev-3001ba45/"
+          href={author.linkedin}
           class="flex items-center gap-1 text-accent hover:text-accent-hover"
           target="_blank"
           rel="noopener noreferrer"

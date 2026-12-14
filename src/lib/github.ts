@@ -10,7 +10,6 @@ export interface GitHubStats {
   avatarUrl: string;
   followers: number;
   publicRepos: number;
-  bio: string;
   topRepos: Array<{
     name: string;
     stars: number;
@@ -24,7 +23,6 @@ const DEFAULTS: GitHubStats = {
   avatarUrl: "https://avatars.githubusercontent.com/u/28604639?v=4",
   followers: 55,
   publicRepos: 60,
-  bio: "Senior DevOps Engineer\nAWS, Kubernetes, Nix, GitOps",
   topRepos: [
     {
       name: "calico-policy-visualiser",
@@ -92,7 +90,6 @@ export async function fetchGitHubStats(): Promise<GitHubStats> {
       avatarUrl: profile.avatar_url,
       followers: profile.followers,
       publicRepos: profile.public_repos,
-      bio: profile.bio || DEFAULTS.bio,
       topRepos: nonForkRepos.length > 0 ? nonForkRepos : DEFAULTS.topRepos,
     };
     return cachedStats;

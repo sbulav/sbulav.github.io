@@ -1,5 +1,6 @@
 import { getCollection } from 'astro:content';
 import sharp from 'sharp';
+import { author, siteTitle } from '../../config/site';
 import { formatDate } from '../../lib/utils';
 import type { CollectionEntry } from 'astro:content';
 import type { APIRoute, GetStaticPaths } from 'astro';
@@ -45,8 +46,8 @@ export const GET: APIRoute = async ({ props }) => {
       <text x="74" y="88" fill="#00d084">~/blog/${escapeXml(path)}<tspan dx="18" fill="#999">$</tspan><tspan dx="18">cat</tspan></text>
       <text x="1125" y="88" text-anchor="end" fill="#39c5cf">${formatDate(data.date)}</text>
       <g font-size="${size}" font-weight="bold">${heading}</g>
-      <text x="74" y="564" fill="#00d084" font-weight="bold">Cloud Alchemist</text>
-      <text x="1125" y="564" text-anchor="end">Sergei Bulavintsev</text>
+      <text x="74" y="564" fill="#00d084" font-weight="bold">${escapeXml(siteTitle)}</text>
+      <text x="1125" y="564" text-anchor="end">${escapeXml(author.name)}</text>
     </g>
   </svg>`;
   const image = await sharp(Buffer.from(svg)).png().toBuffer();

@@ -4,6 +4,7 @@ import Sidebar from '../components/Sidebar.astro';
 import ImageViewer from '../components/ImageViewer.astro';
 import Giscus from '../components/Giscus.astro';
 import TableOfContents from '../components/TableOfContents.astro';
+import { author } from '../config/site';
 import { formatDate, readingTime, slugify } from '../lib/utils';
 
 import type { RelatedPost } from '../lib/relatedPosts';
@@ -47,8 +48,9 @@ const jsonLd = {
   inLanguage: 'en',
   author: {
     '@type': 'Person',
-    name: 'Sergei Bulavintsev',
-    url: 'https://sbulav.github.io/about/',
+    name: author.name,
+    jobTitle: author.role,
+    url: new URL('/about/', import.meta.env.SITE).href,
   },
   mainEntityOfPage: {
     '@type': 'WebPage',

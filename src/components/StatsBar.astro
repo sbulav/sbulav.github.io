@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import { author } from '../config/site';
 import { getTagCounts, getCategoryCounts } from '../lib/utils';
 
 const posts = await getCollection('blog');
@@ -30,7 +31,7 @@ const links = [
       <button type="button" data-command-open="/" class="py-2 hover:text-accent">
         <span class="text-tag">/</span> search
       </button>
-      <a href="https://github.com/sbulav" class="hover:text-accent">@sbulav</a>
+      <a href={author.github} class="hover:text-accent">@sbulav</a>
     </div>
   </div>
 </footer>

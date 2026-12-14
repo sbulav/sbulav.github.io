@@ -5,6 +5,7 @@ import ThemeInit from '../components/ThemeInit.astro';
 import Header from '../components/Header.astro';
 import CommandBar from '../components/CommandBar.astro';
 import StatsBar from '../components/StatsBar.astro';
+import { siteDescription, siteTitle } from '../config/site';
 import '@fontsource/jetbrains-mono/400.css';
 import '@fontsource/jetbrains-mono/500.css';
 import '@fontsource/jetbrains-mono/600.css';
@@ -23,7 +24,7 @@ interface Props {
 
 const {
   title,
-  description = 'Personal blog with emphasis on cloud-native technologies, by a Senior DevOps Engineer experienced in AWS, Kubernetes, Terraform, ArgoCD, and NixOS.',
+  description = siteDescription,
   ogImage,
   canonicalUrl,
   ogType = 'website',
@@ -31,7 +32,6 @@ const {
   twitterCard,
 } = Astro.props;
 
-const siteTitle = 'Cloud Alchemist';
 const fullTitle = title === siteTitle ? title : `${title} | ${siteTitle}`;
 const canonical = canonicalUrl || Astro.url.href;
 const resolvedTwitterCard = twitterCard || (ogImage ? 'summary_large_image' : 'summary');

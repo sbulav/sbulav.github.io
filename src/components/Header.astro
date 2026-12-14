@@ -1,5 +1,6 @@
 ---
 import ThemePicker from './ThemePicker.astro';
+import { siteTitle } from '../config/site';
 
 const navItems = [
   { label: 'Home', key: 'H', href: '/' },
@@ -18,8 +19,8 @@ const isCurrent = (href: string): boolean =>
 
 <header class="sticky top-0 z-30 border-b border-border bg-bg/95 backdrop-blur">
   <div class="mx-auto flex max-w-wide items-center justify-between gap-1 px-3 py-2 sm:px-6 lg:px-8">
-    <a href="/" class="font-mono text-sm font-bold text-accent hover:text-accent-hover">
-      Cloud Alchemist
+    <a href="/" class="font-mono text-xs font-bold min-[360px]:text-sm text-accent hover:text-accent-hover">
+      {siteTitle}
     </a>
     <nav aria-label="Main" class="flex items-center gap-1 font-mono text-xs text-fg-muted">
       <button type="button" aria-controls="nav-links" aria-expanded="false" id="nav-toggle"
