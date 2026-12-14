@@ -64,7 +64,7 @@ GPGME_PINENTRY_MODE_LOOPBACK
 
 To do this, edit `.gnupg/gpg-agent.conf`:
 
-```conf
+```text
 default-cache-ttl 28800
 max-cache-ttl 28800
 allow-loopback-pinentry
@@ -72,7 +72,7 @@ allow-loopback-pinentry
 
 And `.gnupg/gpg.conf`:
 
-```conf
+```text
 use-agent
 pinentry-mode loopback
 ```

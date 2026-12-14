@@ -13,7 +13,7 @@ your markdown files.
 For example, you can select desired area in the [geojson.io](https://geojson.io/),
 copy the code and embed it like this:
 
-```geojson
+```json
 {
   "type": "FeatureCollection",
   "features": [

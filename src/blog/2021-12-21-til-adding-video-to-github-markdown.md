@@ -43,7 +43,7 @@ Here's a quick guide how this can be done on MacOS:
    markdown file
 7. Embed video with tags `![name](link)` for readme, or to the `<video` tags for blog:
 
-```HTML
+```html
 <video src="LINK" controls="controls" style="max-width: 730px;">
 </video>
 ```

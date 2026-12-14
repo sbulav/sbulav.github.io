@@ -1,0 +1,109 @@
+---
+import { themes } from '../lib/themes';
+---
+
+<dialog
+  id="theme-picker"
+  aria-labelledby="theme-title"
+  aria-describedby="theme-help"
+  class="m-auto w-80 max-w-[92vw] rounded-lg border border-border bg-bg-secondary font-mono text-sm text-fg shadow-xl"
+>
+  <div class="p-3">
+    <div class="mb-2 flex items-center justify-between border-b border-border px-2 pb-2">
+      <h2 class="font-semibold" id="theme-title">Choose theme</h2>
+      <button type="button" class="rounded p-2 text-xs text-fg-muted hover:text-accent" data-cancel>
+        Cancel
+      </button>
+    </div>
+    {themes.map(({ id, label }) => (
+      <button
+        type="button"
+        data-choice={id}
+        class="flex w-full items-center gap-3 rounded px-2 py-3 hover:bg-bg-tertiary focus:bg-bg-tertiary focus:outline-2 focus:outline-accent"
+      >
+        <span class="flex gap-1 rounded border border-border bg-bg p-1.5" data-theme={id} aria-hidden="true">
+          <span class="size-2 rounded-full bg-accent"></span>
+          <span class="size-2 rounded-full bg-category"></span>
+          <span class="size-2 rounded-full bg-tag"></span>
+        </span>
+        {label}
+        <span class="ml-auto text-accent" aria-hidden="true">✓</span>
+      </button>
+    ))}
+    <p id="theme-help" class="mt-2 border-t border-border px-2 pt-3 text-xs text-fg-muted">
+      ↑ ↓ preview · Enter apply · Esc cancel
+    </p>
+  </div>
+</dialog>
+
+<style>
+  [data-choice]:not([aria-pressed="true"]) > span:last-child {
+    display: none;
+  }
+
+  #theme-picker::backdrop {
+    background: rgb(var(--color-bg) / 0.25);
+  }
+</style>
+
+<script>
+  import { themes } from '../lib/themes';
+
+  function updateThemeUI(): void {
+    const root = document.documentElement;
+    const { themePreference } = root.dataset;
+    const selected = themes.find(({ id }) => id === themePreference);
+    document.querySelector('[data-theme-toggle]')?.setAttribute(
+      'aria-label', `Theme, currently ${selected?.label}`
+    );
+    document.querySelectorAll<HTMLButtonElement>('#theme-picker [data-choice]').forEach((option) => {
+      option.setAttribute('aria-pressed', String(option.dataset.choice === themePreference));
+    });
+    document.querySelector('meta[name="theme-color"]')?.setAttribute(
+      'content', `rgb(${getComputedStyle(root).getPropertyValue('--color-bg')})`
+    );
+  }
+
+  function openPicker(): void {
+    const dialog = document.querySelector<HTMLDialogElement>('#theme-picker');
+    if (!dialog || dialog.open) return;
+    const options = Array.from(dialog.querySelectorAll<HTMLButtonElement>('[data-choice]'));
+    const controls = new AbortController();
+    const { signal } = controls;
+
+    dialog.addEventListener('close', () => {
+      controls.abort();
+      document.dispatchEvent(new CustomEvent('theme:preview'));
+    }, { once: true });
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    }, { signal });
+    dialog.querySelector('[data-cancel]')?.addEventListener('click', () => dialog.close(), { signal });
+    dialog.addEventListener('keydown', (event) => {
+      if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+      event.preventDefault();
+      const index = options.findIndex((option) => option === document.activeElement);
+      const next = event.key === 'ArrowDown' ? index + 1 : (index <= 0 ? options.length : index) - 1;
+      options[next % options.length].focus();
+    }, { signal });
+    for (const option of options) {
+      const detail = option.dataset.choice;
+      option.addEventListener('focus', () => {
+        document.dispatchEvent(new CustomEvent('theme:preview', { detail }));
+      }, { signal });
+      option.addEventListener('click', () => {
+        document.dispatchEvent(new CustomEvent('theme:set', { detail }));
+        dialog.close();
+      }, { signal });
+    }
+    dialog.showModal();
+    options.find((option) => option.getAttribute('aria-pressed') === 'true')?.focus();
+  }
+
+  document.addEventListener('themechange', updateThemeUI);
+  document.addEventListener('theme:open', openPicker);
+  document.addEventListener('click', (event) => {
+    if (event.target instanceof Element && event.target.closest('[data-theme-toggle]')) openPicker();
+  });
+  updateThemeUI();
+</script>

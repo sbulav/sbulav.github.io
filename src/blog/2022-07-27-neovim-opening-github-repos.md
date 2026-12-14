@@ -1,7 +1,6 @@
 ---
 title: "Neovim opening GitHub repos URLs"
 date: 2022-07-27
-lastmod: date
 categories:
   - vim
 tags:
