@@ -114,7 +114,7 @@ have to restart vim for new code to work. To do it live, you can use reload
 module from
 [plenary/reload.lua](https://github.com/nvim-lua/plenary.nvim/blob/master/lua/plenary/reload.lua).
 
-```Lua
+```lua
 :lua require("plenary.reload").reload_module'module_name`
 ```
 
@@ -123,7 +123,7 @@ module from
 Use `luafile` to execute a Lua file you are working on. For example, to call
 function mentioned above, you can do something like that:
 
-```LUA
+```lua
 M.myfunction()
 ```
 

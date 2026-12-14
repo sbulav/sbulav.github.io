@@ -20,7 +20,7 @@ disabled.
 But you can reproduce `gx` functionality pretty easy(I'll show the pure Lua
 version as I'm using Neovim):
 
-```Lua
+```lua
 local map = require('utils').map
 
 -- URL handling
