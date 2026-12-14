@@ -1,6 +1,7 @@
 ---
 import BaseLayout from './BaseLayout.astro';
 import Sidebar from '../components/Sidebar.astro';
+import ImageViewer from '../components/ImageViewer.astro';
 import Giscus from '../components/Giscus.astro';
 import TableOfContents from '../components/TableOfContents.astro';
 import { formatDate, readingTime, slugify } from '../lib/utils';
@@ -137,6 +138,7 @@ const jsonLd = {
       </div>
     </article>
   </div>
+  <ImageViewer />
 </BaseLayout>
 
 <script>

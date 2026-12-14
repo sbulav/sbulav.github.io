@@ -1,0 +1,83 @@
+<dialog
+  id="image-viewer"
+  aria-label="Image preview"
+  class="m-0 h-dvh max-h-none w-full max-w-none bg-bg/95 font-mono text-sm text-fg"
+>
+  <div class="flex h-full flex-col">
+    <div class="flex items-center justify-end gap-3 border-b border-border bg-bg px-4 py-2">
+      <button type="button" data-size class="rounded px-3 py-2 text-accent hover:bg-bg-tertiary">
+        Actual size
+      </button>
+      <button type="button" data-close class="rounded px-3 py-2 hover:bg-bg-tertiary">
+        Close
+      </button>
+    </div>
+    <div class="canvas flex min-h-0 flex-1 overflow-auto overscroll-contain"></div>
+  </div>
+</dialog>
+
+<style>
+  :global(html:has(#image-viewer[open])) {
+    overflow: hidden;
+  }
+
+  .canvas :global(img) {
+    margin: auto;
+    max-height: 100%;
+    flex: none;
+    cursor: zoom-in;
+  }
+
+  .canvas.actual :global(img) {
+    max-width: none;
+    max-height: none;
+    cursor: zoom-out;
+  }
+</style>
+
+<script>
+  function initViewer(): void {
+    const viewer = document.querySelector<HTMLDialogElement>('#image-viewer');
+    if (!viewer || viewer.dataset.ready) return;
+    viewer.dataset.ready = 'true';
+    const canvas = viewer.querySelector<HTMLElement>('.canvas')!;
+    const size = viewer.querySelector<HTMLButtonElement>('[data-size]')!;
+    const close = viewer.querySelector<HTMLButtonElement>('[data-close]')!;
+
+    function setActual(actual: boolean): void {
+      canvas.classList.toggle('actual', actual);
+      size.textContent = actual ? 'Fit to screen' : 'Actual size';
+    }
+
+    size.onclick = () => setActual(!canvas.classList.contains('actual'));
+    close.onclick = () => viewer.close();
+    canvas.onclick = event => {
+      if (event.target === canvas) viewer.close();
+      else size.click();
+    };
+    viewer.onclose = () => canvas.replaceChildren();
+
+    document.querySelectorAll<HTMLImageElement>('.post-body img').forEach(image => {
+      // Preserve images that already link to webinars or other destinations.
+      if (image.closest('a, button')) return;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'zoom-image';
+      button.setAttribute('aria-haspopup', 'dialog');
+      button.setAttribute('aria-label', image.alt ? `Enlarge ${image.alt}` : 'Enlarge image');
+      image.replaceWith(button);
+      button.append(image);
+      button.onclick = () => {
+        const full = new Image();
+        full.alt = image.alt;
+        full.src = image.currentSrc || image.src;
+        setActual(false);
+        canvas.replaceChildren(full);
+        viewer.showModal();
+        canvas.scrollTo(0, 0);
+      };
+    });
+  }
+
+  document.addEventListener('astro:page-load', initViewer);
+</script>

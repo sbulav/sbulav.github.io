@@ -82,7 +82,7 @@
     max-width: 45.625rem;
   }
 
-  .post-body > :is(pre, .code-frame, table, video, img, p:has(img:only-child)) {
+  .post-body > :is(pre, .code-frame, table, video) {
     max-width: 100%;
   }
 
@@ -93,6 +93,18 @@
   .prose h5,
   .prose h6 {
     @apply font-semibold text-fg mt-8 mb-4;
+  }
+
+  .post-body > :is(img, .zoom-image, p:has(> :is(img, .zoom-image):only-child)) {
+    max-width: min(100%, 900px);
+  }
+
+  .post-body .zoom-image {
+    @apply block mx-auto my-6 max-w-full cursor-zoom-in rounded-lg focus-visible:outline-accent;
+  }
+
+  .post-body .zoom-image img {
+    margin-block: 0;
   }
 
   .prose h1 {
