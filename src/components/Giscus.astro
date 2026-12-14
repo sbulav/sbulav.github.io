@@ -10,9 +10,16 @@
     const container = document.getElementById('giscus-container');
     if (!container || container.querySelector('script, iframe')) return;
 
-    const giscusTheme = (theme) => (theme === 'light' ? 'light' : 'dark_dimmed');
-    const currentTheme = () =>
-      giscusTheme(window.__getTheme ? window.__getTheme() : 'dark');
+    const currentTheme = () => {
+      switch (document.documentElement.dataset.theme) {
+        case 'light': return 'light';
+        case 'catppuccin': return 'catppuccin_mocha';
+        case 'gruvbox': return 'gruvbox_dark';
+        case 'nord':
+        case 'tokyo-night': return 'transparent_dark';
+        default: return 'dark_dimmed';
+      }
+    };
 
     const script = document.createElement('script');
     script.src = 'https://giscus.app/client.js';
@@ -36,11 +43,11 @@
     container.appendChild(script);
 
     if (!window.__giscusThemeSyncInitialized) {
-      document.addEventListener('themechange', (event) => {
+      document.addEventListener('themechange', () => {
         const iframe = document.querySelector('iframe.giscus-frame');
         if (!iframe || !iframe.contentWindow) return;
         iframe.contentWindow.postMessage(
-          { giscus: { setConfig: { theme: giscusTheme(event.detail?.theme) } } },
+          { giscus: { setConfig: { theme: currentTheme() } } },
           'https://giscus.app'
         );
       });

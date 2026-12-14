@@ -1,0 +1,169 @@
+@layer base {
+  :root,
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --color-bg: 10 10 10;
+    --color-bg-secondary: 17 17 17;
+    --color-bg-tertiary: 26 26 26;
+    --color-fg: 232 232 232;
+    --color-fg-muted: 154 154 154;
+    --color-fg-dim: 133 133 133;
+    --color-accent: 0 208 132;
+    --color-accent-hover: 0 230 145;
+    --color-accent-dim: 0 168 104;
+    --color-category: 88 166 255;
+    --color-category-hover: 121 184 255;
+    --color-category-dim: 56 139 253;
+    --color-tag: 212 167 44;
+    --color-tag-hover: 227 179 65;
+    --color-tag-dim: 176 136 46;
+    --color-date: 57 197 207;
+    --color-date-dim: 42 154 162;
+    --color-border: 45 45 45;
+    --color-border-hover: 61 61 61;
+    --color-border-subtle: 26 26 26;
+    --color-error: 248 81 73;
+  }
+
+  [data-theme="light"] {
+    color-scheme: light;
+    --color-bg: 255 255 255;
+    --color-bg-secondary: 246 248 250;
+    --color-bg-tertiary: 234 238 242;
+    --color-fg: 31 35 40;
+    --color-fg-muted: 87 96 106;
+    --color-fg-dim: 91 99 108;
+    --color-accent: 24 118 50;
+    --color-accent-hover: 17 88 34;
+    --color-accent-dim: 17 105 48;
+    --color-category: 9 97 202;
+    --color-category-hover: 5 80 174;
+    --color-category-dim: 12 96 186;
+    --color-tag: 136 89 0;
+    --color-tag-hover: 122 82 0;
+    --color-tag-dim: 128 85 0;
+    --color-date: 5 93 103;
+    --color-date-dim: 4 72 80;
+    --color-border: 208 215 222;
+    --color-border-hover: 140 149 159;
+    --color-border-subtle: 234 238 242;
+    --color-error: 207 34 46;
+  }
+
+  [data-theme="catppuccin"] {
+    --color-bg: 30 30 46;
+    --color-bg-secondary: 24 24 37;
+    --color-bg-tertiary: 49 50 68;
+    --color-fg: 205 214 244;
+    --color-fg-muted: 186 194 222;
+    --color-fg-dim: 166 173 200;
+    --color-accent: 203 166 247;
+    --color-accent-hover: 245 194 231;
+    --color-accent-dim: 180 190 254;
+    --color-category: 137 180 250;
+    --color-category-hover: 180 190 254;
+    --color-category-dim: 116 199 236;
+    --color-tag: 249 226 175;
+    --color-tag-hover: 245 224 220;
+    --color-tag-dim: 250 179 135;
+    --color-date: 148 226 213;
+    --color-date-dim: 137 220 235;
+    --color-border: 69 71 90;
+    --color-border-hover: 108 112 134;
+    --color-border-subtle: 49 50 68;
+    --color-error: 243 139 168;
+    --syntax-string: 166 227 161;
+  }
+
+  [data-theme="nord"] {
+    --color-bg: 46 52 64;
+    --color-bg-secondary: 54 61 74;
+    --color-bg-tertiary: 59 66 82;
+    --color-fg: 236 239 244;
+    --color-fg-muted: 216 222 233;
+    --color-fg-dim: 174 188 208;
+    --color-accent: 136 192 208;
+    --color-accent-hover: 181 222 236;
+    --color-accent-dim: 160 204 222;
+    --color-category: 167 192 230;
+    --color-category-hover: 198 220 248;
+    --color-category-dim: 157 183 221;
+    --color-tag: 235 203 139;
+    --color-tag-hover: 252 226 173;
+    --color-tag-dim: 232 179 151;
+    --color-date: 163 190 140;
+    --color-date-dim: 163 190 140;
+    --color-border: 76 86 106;
+    --color-border-hover: 110 124 148;
+    --color-border-subtle: 59 66 82;
+    --color-error: 245 157 164;
+    --syntax-string: 163 190 140;
+  }
+
+  [data-theme="gruvbox"] {
+    --color-bg: 40 40 40;
+    --color-bg-secondary: 50 48 47;
+    --color-bg-tertiary: 60 56 54;
+    --color-fg: 235 219 178;
+    --color-fg-muted: 213 196 161;
+    --color-fg-dim: 189 174 147;
+    --color-accent: 184 187 38;
+    --color-accent-hover: 216 220 81;
+    --color-accent-dim: 210 203 89;
+    --color-category: 136 171 157;
+    --color-category-hover: 170 204 191;
+    --color-category-dim: 141 181 166;
+    --color-tag: 250 189 47;
+    --color-tag-hover: 255 214 110;
+    --color-tag-dim: 254 163 75;
+    --color-date: 142 192 124;
+    --color-date-dim: 142 192 124;
+    --color-border: 80 73 69;
+    --color-border-hover: 124 111 100;
+    --color-border-subtle: 60 56 54;
+    --color-error: 255 133 111;
+    --syntax-string: 184 187 38;
+  }
+
+  [data-theme="tokyo-night"] {
+    --color-bg: 26 27 38;
+    --color-bg-secondary: 31 35 53;
+    --color-bg-tertiary: 41 46 66;
+    --color-fg: 192 202 245;
+    --color-fg-muted: 169 177 214;
+    --color-fg-dim: 152 165 207;
+    --color-accent: 122 162 247;
+    --color-accent-hover: 167 195 255;
+    --color-accent-dim: 154 188 255;
+    --color-category: 187 154 247;
+    --color-category-hover: 216 196 255;
+    --color-category-dim: 177 150 232;
+    --color-tag: 224 175 104;
+    --color-tag-hover: 255 205 133;
+    --color-tag-dim: 255 158 100;
+    --color-date: 125 207 255;
+    --color-date-dim: 115 218 202;
+    --color-border: 59 66 97;
+    --color-border-hover: 86 95 137;
+    --color-border-subtle: 41 46 66;
+    --color-error: 247 118 142;
+    --syntax-string: 158 206 106;
+  }
+
+  .astro-code {
+    --astro-code-foreground: rgb(var(--color-fg));
+    --astro-code-background: rgb(var(--color-bg-secondary));
+    --astro-code-token-comment: rgb(var(--color-fg-muted));
+    --astro-code-token-keyword: rgb(var(--color-accent));
+    --astro-code-token-constant: rgb(var(--color-tag));
+    --astro-code-token-parameter: rgb(var(--color-date));
+    --astro-code-token-function: rgb(var(--color-category));
+    --astro-code-token-string: rgb(var(--syntax-string, var(--color-date)));
+    --astro-code-token-string-expression: var(--astro-code-token-string);
+    --astro-code-token-punctuation: rgb(var(--color-fg));
+    --astro-code-token-link: rgb(var(--color-category));
+    --astro-code-token-changed: rgb(var(--color-tag));
+    --astro-code-token-inserted: rgb(var(--color-accent));
+    --astro-code-token-deleted: rgb(var(--color-error));
+  }
+}

@@ -1,10 +1,12 @@
 ---
+import ThemePicker from './ThemePicker.astro';
+
 const navItems = [
   { label: 'Home', key: 'H', href: '/' },
   { label: 'Blog', key: 'B', href: '/posts/' },
   { label: 'Tags', key: 'T', href: '/tags/' },
   { label: 'Categories', key: 'C', href: '/categories/' },
-  { label: 'CNP', key: 'V', href: '/calico-visualiser/' },
+  { label: 'Calico', key: 'V', href: '/calico-visualiser/' },
   { label: 'About', key: 'A', href: '/about/' },
   { label: 'RSS', key: 'R', href: '/feed.xml' },
 ];
@@ -14,188 +16,124 @@ const isCurrent = (href: string): boolean =>
   href === '/' ? currentPath === '/' : currentPath.startsWith(href);
 ---
 
-<header
-  class="sticky top-0 z-30 w-full border-b border-border bg-bg/95 backdrop-blur"
->
-  <div class="mx-auto max-w-wide px-4 sm:px-6 lg:px-8 py-4">
-    <div class="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
-      <!-- Left: Logo/Prompt -->
-      <div class="flex items-center gap-2">
-        <a
-          href="/"
-          class="flex items-center gap-2 font-mono text-sm font-bold text-accent whitespace-nowrap hover:text-accent-hover transition-colors group"
-        >
-          <span class="text-accent">Cloud Alchemist</span>
-        </a>
+<header class="sticky top-0 z-30 border-b border-border bg-bg/95 backdrop-blur">
+  <div class="mx-auto flex max-w-wide items-center justify-between gap-1 px-3 py-2 sm:px-6 lg:px-8">
+    <a href="/" class="font-mono text-sm font-bold text-accent hover:text-accent-hover">
+      Cloud Alchemist
+    </a>
+    <nav aria-label="Main" class="flex items-center gap-1 font-mono text-xs text-fg-muted">
+      <button type="button" aria-controls="nav-links" aria-expanded="false" id="nav-toggle"
+        class="nav-action">Menu</button>
+      <div id="nav-links" class="hidden items-center xl:flex">
+        {navItems.map(item => (
+          <a
+            href={item.href}
+            class:list={['nav-action', isCurrent(item.href) && 'text-fg']}
+            data-nav-key={item.key}
+            aria-current={isCurrent(item.href) ? 'page' : undefined}
+          >
+            <span class="font-semibold text-accent" aria-hidden="true">[{item.key}]</span>
+            {item.label}
+          </a>
+        ))}
+        <button type="button" data-shortcuts-toggle class="nav-action">Shortcuts</button>
       </div>
-
-      <!-- Right: Navigation + Theme Toggle -->
-      <nav class="flex min-w-0 flex-wrap items-center gap-1 -mx-1 px-1 sm:flex-nowrap sm:overflow-x-auto no-scrollbar">
-        {
-          navItems.map((item) => (
-            <a
-              href={item.href}
-              class:list={[
-                'flex items-center gap-1 rounded px-2 py-1.5 font-mono text-xs whitespace-nowrap transition-colors hover:bg-bg-secondary hover:text-fg',
-                isCurrent(item.href) ? 'text-fg' : 'text-fg-muted',
-              ]}
-              data-nav-key={item.key}
-              title={`[${item.key}] ${item.label}`}
-              aria-current={isCurrent(item.href) ? 'page' : undefined}
-            >
-              <span class="hidden font-semibold text-accent sm:inline" aria-hidden="true">[{item.key}]</span>
-              <span>{item.label}</span>
-            </a>
-          ))
-        }
-        <button
-          type="button"
-          data-search-open
-          class="flex items-center gap-1 rounded px-2 py-1.5 font-mono text-xs whitespace-nowrap text-fg-muted transition-colors hover:bg-bg-secondary hover:text-fg"
-          title="[/] Search posts"
-        >
-          <span class="hidden font-semibold text-accent sm:inline" aria-hidden="true">[/]</span>
-          <span>Search</span>
-        </button>
-        <button
-          type="button"
-          data-theme-toggle
-          class="flex items-center gap-1 rounded px-2 py-1.5 font-mono text-xs whitespace-nowrap text-fg-muted transition-colors hover:bg-accent/20 hover:text-accent"
-          title="[D] Toggle theme"
-        >
-          <span class="hidden rounded bg-accent/10 px-1 font-semibold text-accent sm:inline" aria-hidden="true">[D]</span>
-          <span data-theme-label>Light theme</span>
-        </button>
-      </nav>
-    </div>
+      <button type="button" data-search-open class="nav-action">
+        <span class="hidden font-semibold text-accent xl:inline" aria-hidden="true">[/]</span>
+        Search
+      </button>
+      <ThemePicker />
+    </nav>
   </div>
 </header>
 
 <script>
-  interface ThemeController {
-    sync: () => void;
-    set: (theme: 'light' | 'dark') => void;
-    get: () => 'light' | 'dark';
+  function closeMenu(): void {
+    document.getElementById('nav-toggle')?.setAttribute('aria-expanded', 'false');
   }
 
-  interface ThemeWindow extends Window {
-    __themeController?: ThemeController;
-    __setTheme?: (theme: 'light' | 'dark') => void;
-    __getTheme?: () => 'light' | 'dark';
-  }
-
-  let headerAbortController: AbortController | null = null;
-
-  function getThemeWindow(): ThemeWindow {
-    return window as ThemeWindow;
-  }
-
-  function getCurrentTheme(): 'light' | 'dark' {
-    return getThemeWindow().__themeController?.get() ||
-      getThemeWindow().__getTheme?.() ||
-      (document.documentElement.classList.contains('dark') ? 'dark' : 'light');
-  }
-
-  function updateThemeToggle(button: HTMLButtonElement | null): void {
-    if (!button) return;
-
-    const nextTheme = getCurrentTheme() === 'dark' ? 'light' : 'dark';
-    const label = button.querySelector('[data-theme-label]');
-
-    if (label) {
-      label.textContent = nextTheme === 'light' ? 'Light theme' : 'Dark theme';
+  document.addEventListener('click', (event) => {
+    if (!(event.target instanceof Element)) return;
+    const toggle = event.target.closest('#nav-toggle');
+    if (toggle) {
+      const open = toggle.getAttribute('aria-expanded') === 'true';
+      toggle.setAttribute('aria-expanded', String(!open));
+      return;
     }
-
-    button.dataset.nextTheme = nextTheme;
-    button.setAttribute('aria-label', `Switch to ${nextTheme} theme`);
-    button.setAttribute('title', `[D] Switch to ${nextTheme} theme`);
-  }
-
-  function toggleTheme(button: HTMLButtonElement | null): void {
-    const nextTheme = getCurrentTheme() === 'dark' ? 'light' : 'dark';
-    const root = document.documentElement;
-
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      root.classList.add('theme-transition');
-      window.setTimeout(() => root.classList.remove('theme-transition'), 180);
-    }
-
-    const themeWindow = getThemeWindow();
-    if (typeof themeWindow.__themeController?.set === 'function') {
-      themeWindow.__themeController.set(nextTheme);
-    } else if (themeWindow.__setTheme) {
-      themeWindow.__setTheme(nextTheme);
-    } else {
-      root.classList.toggle('dark', nextTheme === 'dark');
-      root.classList.toggle('light', nextTheme === 'light');
-      document.dispatchEvent(new CustomEvent('themechange', { detail: { theme: nextTheme } }));
-    }
-
-    updateThemeToggle(button);
-  }
-
-  function initHeaderShortcuts() {
-    if (headerAbortController) {
-      headerAbortController.abort();
-    }
-
-    headerAbortController = new AbortController();
-    const signal = headerAbortController.signal;
-    const themeToggle = document.querySelector('[data-theme-toggle]') as HTMLButtonElement | null;
-
-    updateThemeToggle(themeToggle);
-
-    themeToggle?.addEventListener('click', () => toggleTheme(themeToggle), { signal });
-    document.querySelector('[data-search-open]')?.addEventListener('click', () => {
+    if (!event.target.closest('[data-shortcuts-toggle]')) closeMenu();
+    if (event.target.closest('[data-search-open]')) {
       document.dispatchEvent(new CustomEvent('commandbar:open'));
-    }, { signal });
-    document.addEventListener('themechange', () => updateThemeToggle(themeToggle), { signal });
+    }
+  });
 
-    document.addEventListener('keydown', (e) => {
-      const target = e.target as HTMLElement;
-      if (
-        target.tagName === 'INPUT' ||
-        target.tagName === 'TEXTAREA' ||
-        target.isContentEditable
-      ) {
-        return;
-      }
+  document.addEventListener('focusin', (event) => {
+    if (event.target instanceof Element && !event.target.closest('#nav-links, #nav-toggle')) {
+      closeMenu();
+    }
+  });
 
-      if (e.ctrlKey || e.altKey || e.metaKey) return;
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && document.querySelector('#nav-toggle[aria-expanded=true]')) {
+      closeMenu();
+      document.getElementById('nav-toggle')?.focus();
+      return;
+    }
+    if (
+      event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey ||
+      event.repeat || event.isComposing || document.documentElement.dataset.shortcuts === 'off' ||
+      document.querySelector('dialog[open]') ||
+      (event.target instanceof HTMLElement &&
+        (event.target.isContentEditable || event.target.closest('input, textarea, select, video, audio')))
+    ) return;
 
-      const key = e.key.toUpperCase();
-      if (key === 'D') {
-        e.preventDefault();
-        toggleTheme(themeToggle);
-        return;
-      }
-
-      const navLink = document.querySelector(
-        `[data-nav-key="${key}"]`
-      ) as HTMLAnchorElement;
-      if (navLink) {
-        e.preventDefault();
-        navLink.click();
-      }
-    }, { signal });
-  }
-
-  initHeaderShortcuts();
-  document.addEventListener('astro:after-swap', initHeaderShortcuts);
+    const key = event.key.toUpperCase();
+    if (!/^[A-Z]$/.test(key)) return;
+    const link = document.querySelector<HTMLAnchorElement>(`[data-nav-key="${key}"]`);
+    if (key === 'D') {
+      event.preventDefault();
+      document.dispatchEvent(new CustomEvent('theme:toggle'));
+    } else if (link) {
+      event.preventDefault();
+      link.click();
+    }
+  });
 </script>
 
 <style>
-  /* Hide scrollbar for nav items but keep functionality */
-  .no-scrollbar {
-    -ms-overflow-style: none;
+  .nav-action {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.625rem 0.375rem;
+    border-radius: 0.25rem;
+    white-space: nowrap;
   }
 
-  @supports (scrollbar-width: none) {
-    .no-scrollbar {
-      scrollbar-width: none;
-    }
+  .nav-action:hover, .nav-action[aria-expanded="true"] {
+    background: rgb(var(--color-bg-tertiary));
+    color: rgb(var(--color-fg));
   }
-  .no-scrollbar::-webkit-scrollbar {
+
+  :global(html[data-shortcuts="off"]) .nav-action span {
     display: none;
+  }
+
+  @media (min-width: 80rem) {
+    #nav-toggle { display: none; }
+  }
+
+  @media (width < 80rem) {
+    #nav-toggle[aria-expanded="true"] + #nav-links {
+      position: absolute;
+      inset: 100% 0.75rem auto auto;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      padding: 0.5rem;
+      background: rgb(var(--color-bg-secondary));
+      border: 1px solid rgb(var(--color-border));
+      border-radius: 0.5rem;
+      max-height: 75dvh;
+      overflow: auto;
+    }
   }
 </style>

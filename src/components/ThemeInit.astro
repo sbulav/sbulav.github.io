@@ -1,0 +1,72 @@
+---
+import { themes } from '../lib/themes';
+
+const themeIds = themes.map(({ id }) => id);
+---
+
+<!-- Resolve before first paint. The same listeners survive ClientRouter navigations. -->
+<script define:vars={{ themeIds }}>
+  if (!window.__themeInitialized) {
+    window.__themeInitialized = true;
+    const system = matchMedia('(prefers-color-scheme: light)');
+    const validate = (id) => themeIds.includes(id) ? id : 'system';
+    let preference = 'system';
+    let preview;
+    let lastDark = 'dark';
+    try {
+      preference = validate(localStorage.getItem('theme'));
+    } catch {
+      // Keep choices in memory if storage is unavailable.
+    }
+
+    function apply() {
+      const choice = preview ?? preference;
+      const theme = choice === 'system' ? (system.matches ? 'light' : 'dark') : choice;
+      const root = document.documentElement;
+      root.dataset.themePreference = preference;
+      root.dataset.theme = theme;
+      root.classList.toggle('light', theme === 'light');
+      root.classList.toggle('dark', theme !== 'light');
+      if (!preview && theme !== 'light') lastDark = theme;
+      document.dispatchEvent(new CustomEvent('themechange', { detail: { theme } }));
+    }
+
+    function save(choice) {
+      preview = undefined;
+      preference = validate(choice);
+      try {
+        if (preference === 'system') localStorage.removeItem('theme');
+        else localStorage.setItem('theme', preference);
+      } catch {
+        // The current tab still follows the selected theme.
+      }
+      apply();
+    }
+
+    document.addEventListener('theme:set', (event) => save(event.detail));
+    document.addEventListener('theme:toggle', () => {
+      const root = document.documentElement;
+      root.classList.add('theme-transition');
+      setTimeout(() => root.classList.remove('theme-transition'), 180);
+      save(root.dataset.theme === 'light' ? lastDark : 'light');
+    });
+    document.addEventListener('theme:preview', (event) => {
+      preview = event.detail;
+      apply();
+    });
+    system.addEventListener('change', () => {
+      if ((preview ?? preference) === 'system') apply();
+    });
+    window.addEventListener('storage', (event) => {
+      if (event.key === 'theme' || event.key === null) {
+        preference = validate(event.newValue);
+        apply();
+      }
+    });
+    document.addEventListener('astro:after-swap', () => {
+      preview = undefined;
+      apply();
+    });
+    apply();
+  }
+</script>

@@ -11,7 +11,8 @@ const legacyPageRedirects = Object.fromEntries(
 export default defineConfig({
   site: 'https://sbulav.github.io',
   output: 'static',
-  trailingSlash: 'always',
+  // Dynamic PNG endpoints need extension-only URLs in the dev server.
+  trailingSlash: process.env.NODE_ENV === 'development' ? 'ignore' : 'always',
   build: {
     format: 'directory',
   },
@@ -24,10 +25,8 @@ export default defineConfig({
   markdown: {
     rehypePlugins: [rehypeDemoteHeadings],
     shikiConfig: {
-      themes: {
-        light: 'github-light',
-        dark: 'github-dark-default',
-      },
+      // One set of semantic tokens for every palette, including live previews.
+      theme: 'css-variables',
       wrap: true,
     },
   },

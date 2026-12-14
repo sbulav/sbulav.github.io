@@ -42,7 +42,7 @@ export const GET: APIRoute = async ({ props }) => {
     <rect width="1200" height="630" fill="#0a0a0a"/>
     <path d="M75 132H1125 M75 496H1125" stroke="#363636" stroke-width="2"/>
     <g font-family="monospace" font-size="29" fill="#e8e8e8">
-      <text x="74" y="88" fill="#00d084">~/blog/${escapeXml(path)}<tspan fill="#999"> $ </tspan>cat</text>
+      <text x="74" y="88" fill="#00d084">~/blog/${escapeXml(path)}<tspan dx="18" fill="#999">$</tspan><tspan dx="18">cat</tspan></text>
       <text x="1125" y="88" text-anchor="end" fill="#39c5cf">${formatDate(data.date)}</text>
       <g font-size="${size}" font-weight="bold">${heading}</g>
       <text x="74" y="564" fill="#00d084" font-weight="bold">Cloud Alchemist</text>
