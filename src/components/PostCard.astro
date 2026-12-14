@@ -8,19 +8,20 @@ interface Props {
   tags: string[];
   slug: string;
   body?: string;
+  summary?: string;
 }
 
-const { title, date, categories, tags, slug, body = '' } = Astro.props;
+const { title, date, categories, tags, slug, summary, body = '' } = Astro.props;
 const readTime = readingTime(body);
 const catPath = categories.map(c => c.toLowerCase()).join('/');
 ---
 
 <a
   href={`/${slug}/`}
-  class="post-card group block"
+  class="post-card group block wrap-anywhere"
 >
   <!-- Meta row: date | category | reading time -->
-  <div class="flex items-center gap-3 font-mono text-xs text-fg-dim mb-2">
+  <div class="flex items-center flex-wrap gap-x-3 gap-y-1 font-mono text-xs text-fg-dim mb-2">
     <time datetime={date.toISOString()} class="text-date">
       {formatDate(date)}
     </time>
@@ -39,6 +40,8 @@ const catPath = categories.map(c => c.toLowerCase()).join('/');
   <h3 class="font-mono text-base font-semibold text-fg group-hover:text-accent transition-colors mb-2">
     {title}
   </h3>
+
+  {summary && <p class="mb-3 max-w-[78ch] text-sm leading-relaxed text-fg-muted">{summary}</p>}
 
   <!-- Tags -->
   {tags.length > 0 && (

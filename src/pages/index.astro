@@ -4,7 +4,7 @@ import ListingLayout from '../layouts/ListingLayout.astro';
 import GitHubMobileProfile from '../components/GitHubMobileProfile.astro';
 import PostCard from '../components/PostCard.astro';
 import Pagination from '../components/Pagination.astro';
-import { sortPostsByDate, getPostSlug, POSTS_PER_PAGE } from '../lib/utils';
+import { excerpt, sortPostsByDate, getPostSlug, POSTS_PER_PAGE } from '../lib/utils';
 
 const allPosts = sortPostsByDate(await getCollection('blog'));
 const totalPages = Math.ceil(allPosts.length / POSTS_PER_PAGE);
@@ -62,6 +62,7 @@ const jsonLd = {
         categories={post.data.categories}
         tags={post.data.tags}
         slug={getPostSlug(post.id, post.data.categories)}
+        summary={post.data.description || excerpt(post.body || '', 145)}
         body={post.body || ''}
       />
     ))}

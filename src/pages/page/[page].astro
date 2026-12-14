@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import ListingLayout from '../../layouts/ListingLayout.astro';
 import PostCard from '../../components/PostCard.astro';
 import Pagination from '../../components/Pagination.astro';
-import { sortPostsByDate, getPostSlug, POSTS_PER_PAGE } from '../../lib/utils';
+import { excerpt, sortPostsByDate, getPostSlug, POSTS_PER_PAGE } from '../../lib/utils';
 
 export async function getStaticPaths() {
   const allPosts = sortPostsByDate(await getCollection('blog'));
@@ -39,6 +39,7 @@ const { posts, currentPage, totalPages } = Astro.props;
         categories={post.data.categories}
         tags={post.data.tags}
         slug={getPostSlug(post.id, post.data.categories)}
+        summary={post.data.description || excerpt(post.body || '', 145)}
         body={post.body || ''}
       />
     ))}
